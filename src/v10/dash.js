@@ -66,17 +66,18 @@ function setCal(m, at) { hwkAt = m === 'week' ? at || null : null; if (m === cal
 // Home is the one home page (route #today, never shown); the Coming-soon smart-home app left the dock (Alex 11/9), and Recipes (Alex 11/10;
 // its #app/recipes route stays). Always visible, never covered. The month's theme (season.js dockTheme) colours it and adds its light string.
 var DOCK = [['today', 'home', 'Home'], ['calendar', 'calendar', 'Calendar'], ['app/meals', 'utensils', 'Meals'], ['app/checklist', 'list-checks', 'Lists'], ['app/packages', 'mailbox', 'Mail'],
-  ['weather', 'cloud-sun', 'Weather'], ['app/us', 'mail', 'Us'], ['app/photo', 'camera', 'Photos']];
-function dockOn(r) { var b = document.querySelectorAll('#stage .dkb'), g = '#' + (/^calendar/.test(r) ? 'calendar' : r); for (var i = 0; i < b.length; i++) b[i].classList.toggle('on', b[i].getAttribute('data-go') === g); }
+  ['weather', 'cloud-sun', 'Weather'], ['app/us', 'heart', 'Us'], ['app/photo', 'camera', 'Photos']];
+function dockHit(r, id) { r = r || 'today'; return (/^calendar/.test(r) ? 'calendar' : r) === id; }
+function dockOn(r) { var b = document.querySelectorAll('#stage .dkb, #stage .dkg'), g = '#' + (/^calendar/.test(r || 'today') ? 'calendar' : (r || 'today')); for (var i = 0; i < b.length; i++) b[i].classList.toggle('on', b[i].getAttribute('data-go') === g); }
 function dock(th) { // clock (time · short date, the lightning badge and an offline mark when on) | apps | Settings (theme lives there)
   var off = isOffline();
   return (th ? th.a : '') + '<div class="dkc"><div class="dkr"><div id="clock"><span id="clh"></span><span id="clm"></span><span class="ap" id="clap"></span></div>' +
     ltBadge(S.lt) + (off ? '<span class="dko" title="' + esc(offlineLine(asOf())) + '">Offline</span>' : '') + '</div><div class="dkd"><span id="cldw"></span> <span id="cldm"></span> <span id="cldn"></span></div></div>' +
     '<div class="dka">' + DOCK.map(function (a) {
       var badge = a[0] === 'app/packages' ? mailBadgeHtml() : '';
-      return '<button type="button" class="dkb' + (a[0] === 'today' ? ' on' : '') + '" data-go="#' + a[0] + '"><span>' + ki(a[1], 28) + badge + '</span>' + a[2] + '</button>';
+      return '<button type="button" class="dkb' + (dockHit(route, a[0]) ? ' on' : '') + '" data-go="#' + a[0] + '"><span>' + ki(a[1], 28) + badge + '</span>' + a[2] + '</button>';
     }).join('') + '</div>' +
-    '<button type="button" class="dkg" data-go="#settings" aria-label="Settings">' + ki('settings', 28) + '</button>';
+    '<button type="button" class="dkg' + (dockHit(route, 'settings') ? ' on' : '') + '" data-go="#settings" aria-label="Settings">' + ki('settings', 28) + '</button>';
 }
 function mailBadgeHtml() {
   var lab = Pkg.mailBadge(Pkg.getMail(), clockNow());
@@ -106,10 +107,10 @@ function holidayTile(now) {
 }
 function countdownTile(now) {
   var f = S.feed && S.feed.countdowns, c = countdownList(f, getAll(now), now)[0] || null;
-  if (!c) return hd('Countdown') + '<div class="cd1">' + ic(I.STAR, '#8e8e93', 56) + '<div class="cdx"><div class="cdl">No countdowns yet</div></div></div>';
+  if (!c) return hd('Countdown') + '<div class="cd1">' + ic(ki('star', 56), '#8e8e93', 56) + '<div class="cdx"><div class="cdl">No countdowns yet</div></div></div>';
   var n = c.days === 0 ? 'Today' : c.days + ' <small>day' + (c.days === 1 ? '' : 's') + '</small>';
   // the event's own picture (Frame Home countdown `image`, same as bundle-8), else a heart
-  return hd('Countdown') + '<div class="cd1 stack">' + (c.image ? '<div class="cdimg" style="background-image:url(\'' + c.image + '\')"></div>' : ic(I.HEART, '#ff2d55', 56)) +
+  return hd('Countdown') + '<div class="cd1 stack">' + (c.image ? '<div class="cdimg" style="background-image:url(\'' + c.image + '\')"></div>' : ic(ki('heart', 56), '#ff2d55', 56)) +
     '<div class="cdx"><div class="cdn">' + n + '</div><div class="cdl">' + esc(c.title) + '</div></div></div>'; // one key thing; the date is in the Countdowns view
 }
 var laneOn = false; // no love-note lane any more: today's notes stick to the photo square (Alex 11/9, 4:47 PM)
@@ -354,7 +355,7 @@ function act(a, el) {
   var p = a.split(':');
   if (p[0] === 'back') { location.hash = lastPage; return; }
   if (p[0] === 'calv') { if (!isMax(route)) setCal(calMode === 'week' ? 'month' : 'week'); return; } // the calendar bar: Month <-> Week in place
-  if (p[0] === 'legend') return; // the B/E/A+S chips are a legend: a tap on them does nothing (not the toggle, not the full calendar)
+  if (p[0] === 'legend') return; // the A/S/A+S chips are a legend: a tap on them does nothing (not the toggle, not the full calendar)
   if (p[0] === 'mon' || p[0] === 'wk') { if (p[0] === 'mon') S.monthOff = p[1] === '0' ? 0 : S.monthOff + +p[1]; else S.weekOff = p[1] === '0' ? 0 : S.weekOff + +p[1]; renderMax(clockNow()); slideIn(+p[1]); return; }
   if (p[0] === 'cal') {
     var to = p[1] === 'month' ? 'calendar' : p[1] === 'day' ? 'calendar/day' : 'calendar/week';
@@ -362,9 +363,11 @@ function act(a, el) {
     if (p[1] === 'day') S.dayAt = null; location.hash = p[1] === 'month' ? 'calendar' : p[1] === 'day' ? 'calendar/day' : 'calendar/week'; return; }
   if (p[0] === 'wx') { var tab = p[1] === 'radar' ? 'radar' : 'forecast'; if ((S.wxTab || 'forecast') === tab) { pulse(el); return; } S.wxTab = tab; renderMax(clockNow()); return; }
   if (p[0] === 'theme') { if (el && el.parentNode) { var sb = el.parentNode.children; for (var i = 0; i < sb.length; i++) sb[i].className = sb[i] === el ? 'on' : ''; } pulse(el); setPref(p[1]); maxDirty = true; schedule(0); return; }
-  if (p[0] === 'layout') { if (el && el.parentNode) { var lb = el.parentNode.children; for (var li = 0; li < lb.length; li++) lb[li].className = lb[li] === el ? 'on' : ''; } pulse(el); setLayout(/\(b\)$/.test(p[1]) ? 'b' : 'a'); inval([0], true); return; } // Settings > Display > Layout: live, no reload
-  if (p[0] === 'snow') { var on = !snowPref(); setSnow(on); if (el) { el.setAttribute('aria-checked', on); el.querySelector('.v').innerHTML = tog(on); } pulse(el); return; } // Settings > Display > Snow: live
-  if (p[0] === 'stab') { S.setTab = p[1]; var sx = $('max').querySelectorAll('.stb,.spn'); for (var j = 0; j < sx.length; j++) sx[j].classList.toggle('on', (sx[j].getAttribute('data-tab') || sx[j].getAttribute('data-act').slice(5)) === p[1]); return; } // Settings rail: switch group in place
+  if (p[0] === 'layout') { if (el && el.parentNode) { var lb = el.parentNode.children; for (var li = 0; li < lb.length; li++) lb[li].className = lb[li] === el ? 'on' : ''; } pulse(el); setLayout(p[1] === 'split' ? 'b' : 'a'); inval([0], true); return; } // Settings > Look > Layout: live, no reload
+  if (p[0] === 'snow') { var on = !snowPref(); setSnow(on); if (el) { el.setAttribute('aria-checked', on); el.querySelector('.v').innerHTML = tog(on); } pulse(el); return; } // Settings > Look > Snow: live
+  if (p[0] === 'autodim') { var ad = !autoDimOn(); setAutoDim(ad); if (el) { el.setAttribute('aria-checked', ad); el.querySelector('.v').innerHTML = tog(ad); } pulse(el); return; }
+  if (p[0] === 'photo') { var po = !PH.isEnabled(); PH.setEnabled(po); if (el) { el.setAttribute('aria-checked', po); el.querySelector('.v').innerHTML = tog(po); } pulse(el); inval([0], true); return; }
+  if (p[0] === 'stab') { S.setTab = p[1] === 'status' ? 'status' : 'look'; renderMax(clockNow()); return; } // Settings Look | Status
   if (p[0] === 'reload') { note(el, 'Restarting…'); setTimeout(function () { location.reload(); }, 150); return; }
   if (p[0] === 'wifi') { note(el, 'Opening Android Wi-Fi…'); fetch(openUrl('wifi'), { cache: 'no-store' }).then(function (r) { if (!r.ok) throw r; note(el, 'Opened on the frame', 4000); }).catch(function () { note(el, 'Couldn’t open · frame bridge offline', 6000); }); return; } // loopback bridge opens the Android Wi-Fi screen (same as the hidden menu)
   if (p[0] === 'radar') { openRadar(); return; }
@@ -679,7 +682,7 @@ var DEMO_EV = HOOKS ? { ring: { type: 'door', kind: 'ring', title: 'Someone is a
   note: { type: 'info', kind: 'note', title: '', note: { id: 'd0e1f2a3b4c5', from: 'Alex', text: 'Running 10 min late, start without me', created: 0, expires: 0 } },
   note_del: { type: 'info', kind: 'note_del', title: '', noteId: 'a1b2c3d4e5f6' }, cal: { type: 'info', kind: 'cal', title: '' }, package: { type: 'door', kind: 'package', title: 'Package delivered', chime: 'soft', quiet: 'none' },
   near: { type: 'lightning', kind: 'near', title: 'Lightning 2 mi SW', mi: 2.4, dir: 'SW', chime: 'lightning', quiet: 'lightning' }, test: { type: 'info', kind: 'test', title: 'Test chime', chime: 'soft', quiet: 'none' } } : null;
-var EVIC = { bolt: I.BOLT, door: '\ud83d\udd14', box: '\ud83d\udce6', info: '\u2139\ufe0f' };
+var EVIC = { bolt: I.BOLT, door: ki('bell', 28), box: ki('package', 28), info: ki('info', 28) };
 function onEvent(e) {
   if (isRing(e) || isMotion(e)) return onBell(e);
   if (e && e.type === 'lightning') S.ltEv = e.kind === 'near' ? { mi: e.mi, at: e.at || +clockNow() / 1000 } : null;
@@ -713,7 +716,7 @@ function alertHtml(info, chimed) {
   var n = nearest(info.strikes), dir = n ? compass(n.s.dx, n.s.dy) + ' · ' : '';
   return '<div class="alert"><div class="atop"><span class="aic">' + I.BOLT + '</span><span class="alab">Lightning alert</span><span class="aclk">' + hm(clockNow()) + '</span></div>' +
     '<div class="atx" data-act="alert"><b>' + esc(titleText(info.miles)) + '</b><br>' + dir + (agoText(info.ageSeconds) || 'just now') + '</div>' +
-    '<div class="abot"><span class="ach">' + I.CHIME + (chimed ? 'Chime played' : 'Chime muted') + '</span><span class="ago" data-act="radar">Open radar &#8250;</span></div></div>';
+    '<div class="abot"><span class="ach">' + ki('bell', 20, 'chimeic') + (chimed ? 'Chime played' : 'Chime muted') + '</span><span class="ago" data-act="radar">Open radar &#8250;</span></div></div>';
 }
 var chimedLast = false;
 function showAlertCard(info, chime) { alertInfo = info; S.strikes = info; if (chime) chimedLast = playChime(clockNow(), 'lightning'); var w = $('alertwrap'); w.innerHTML = alertHtml(info, chimedLast); w.style.display = ''; }

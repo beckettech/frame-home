@@ -88,14 +88,15 @@
     <h2>Display</h2>
     <form id="settings" class="card">
       <fieldset class="seg"><legend>Home layout</legend>
-        <div class="opts"><label><input type="radio" name="layout" value="a"><span>A · Wide</span></label><label><input type="radio" name="layout" value="b"><span>B · Side tiles</span></label></div>
+        <div class="opts"><label><input type="radio" name="layout" value="a"><span>Wide</span></label><label><input type="radio" name="layout" value="b"><span>Split</span></label></div>
+        <p class="note">Wide = full calendar. Split = calendar plus side tiles.</p>
       </fieldset>
       <label class="row field check" for="snow"><span>Snow <small class="meta">(through Dec 31)</small></span><input type="checkbox" role="switch" id="snow"></label>
       <fieldset class="seg"><legend>Theme</legend>
         <div class="opts"><label><input type="radio" name="theme" value="auto"><span>Auto</span></label><label><input type="radio" name="theme" value="light"><span>Light</span></label><label><input type="radio" name="theme" value="dark"><span>Dark</span></label></div>
       </fieldset>
       <div class="field">
-        <label class="row" for="boost"><span>Brightness boost</span><output id="boost-out" for="boost">Off</output></label>
+        <label class="row" for="boost"><span>Auto-dim boost</span><output id="boost-out" for="boost">Off</output></label>
         <input type="range" id="boost" min="0" max="50" step="5" value="0">
       </div>
       <button type="submit" class="primary" id="save" disabled>Save</button>
@@ -104,8 +105,8 @@
 
     <h2>Doorbell &amp; alerts</h2>
     <div class="card">
-      <div class="actions"><button type="button" class="plain" data-test="door">Test doorbell</button><button type="button" class="plain" data-cmd="test-chime">Test chime</button><button type="button" class="plain" data-test="lightning">Test lightning</button><button type="button" class="plain" data-test="lightning-close">Close lightning</button></div>
-      <p class="note" id="test-note" aria-live="polite">Tests reach the frame in about a second. Quiet hours apply.</p>
+      <div class="actions"><button type="button" class="plain" data-test="door">Test doorbell</button><button type="button" class="plain" data-test="lightning">Test lightning</button><button type="button" class="plain" data-test="lightning-close">Close lightning</button></div>
+      <p class="note" id="test-note" aria-live="polite">Tests reach the frame in about a second.</p>
     </div>
 
     <div class="alex" id="connections" hidden>

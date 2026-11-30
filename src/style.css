@@ -276,8 +276,8 @@ html[data-theme=dark] .wage.stale{color:#f0b24f}
 #soon.show{opacity:1}
 .tsoon-row{flex:none!important}
 .us-grid{display:grid;grid-template-columns:1.4fr 1fr;grid-template-rows:1fr 1fr;gap:16px;height:calc(100% - 62px)}
-.us-card{padding:22px 26px;cursor:pointer}.us-card.big{grid-row:1/3}.us-card h4{font-size:12px;letter-spacing:1.6px;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
-.us-ic{font-size:54px}.us-card p{font-size:19px;line-height:1.4;margin-top:8px}
+.us-card{padding:22px 26px;cursor:pointer}.us-card.big{grid-row:1/3}.us-card h4{font-size:13px;letter-spacing:0;font-weight:650;color:var(--muted);margin-bottom:12px}
+.us-ic{font-size:54px;width:56px;height:56px}.us-ic svg{width:56px;height:56px;display:block}.us-card p{font-size:19px;line-height:1.4;margin-top:8px}
 #clock{font-size:58px}#header{margin-bottom:10px}.tsoon-row{margin-top:0}
 
 /* names wrap to two lines instead of cutting off with an ellipsis when there is room */
@@ -354,3 +354,8 @@ html,body{font-size:18px}
 .mail-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:24px 16px;text-align:center}
 .mail-empty-ic{font-size:44px;line-height:1}
 .mail-empty p{margin:0;font-size:20px;color:var(--muted,#6b6470)}
+
+.btnk{display:inline-block;vertical-align:-3px;margin-right:4px;width:18px;height:18px}.btnk svg{width:18px;height:18px;display:block;color:currentColor}
+.empty-ic{width:56px;height:56px;margin-bottom:8px}.empty-ic svg{width:56px;height:56px;display:block}
+.mmeal .e svg{width:36px;height:36px;display:block;margin:0 auto}
+.timer .btnk,.timer .btnk svg{width:16px;height:16px}

@@ -19,7 +19,7 @@ const off = MO.maxWeather(new Date(2026, 9, 28, 18, 0));
 assert(/Lightning data off/.test(off) && !/No lightning nearby/.test(off), 'no source says the data is off');
 assert(!/>10 mi</.test(off), 'the radius is hidden when there is no source');
 const set = MO.maxSettings(new Date(2026, 9, 28, 18, 0));
-assert(/Lightning alert<span class="v">Off<\/span>/.test(set), 'the old alert stays off without an apiUrl');
+assert(/Lightning<span class="v">Off<\/span>/.test(set), 'the old alert stays off without an apiUrl');
 assert(!/Alert radius/.test(set), 'the alert radius row is hidden while the alert is off');
 S.wxTab = 'forecast'; S.ltDots = null; S.lt = null;
 assert(!/class="wxmap"/.test(MO.maxWeather(new Date(2026, 9, 28, 18, 0))), 'forecast tab is not the map');

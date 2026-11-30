@@ -38,4 +38,7 @@ assert.equal(S.parseSettings({ v: 1, photos: { dim: 0 } }).ssDim, 0);
 assert.equal(S.parseSettings({ v: 1, photos: { dim: 60 } }).ssDim, 0.6);
 for (const d of [61, -1, 'x', 1.5]) assert.equal(S.parseSettings({ v: 1, photos: { dim: d } }).ssDim, undefined, 'dropped dim ' + d);
 S.applySettings({ v: 1, rev: 3, photos: { dim: 20 } }); assert.equal(ls['ss.dim'], undefined, 'dim is not applied');
+assert.equal(S.parseSettings({ v: 1, photos: { albumName: 'Family photos' } }).albumName, 'Family photos');
+assert.equal(S.parseSettings({ v: 1, photos: { albumName: '  Beach  ' } }).albumName, 'Beach');
+for (const n of ['', 'http://x', 'a/b', 'album.jpg', 'x'*41, 'has:colon']) assert.equal(S.parseSettings({ v: 1, photos: { albumName: n } }).albumName, undefined, 'dropped albumName ' + n);
 console.log('frame-settings: ok');

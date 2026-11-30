@@ -177,14 +177,6 @@ body{font-family:FrameSans,"Helvetica Neue",Helvetica,Arial,sans-serif;color:var
 .srow2:first-of-type{border-top:0}
 .srow2 b{font-weight:800}
 .srow2 .seg{margin-left:0}
-/* screensaver */
-.ss{position:absolute;left:0;top:0;width:1024px;height:640px;background:center/cover}
-.ssfade{position:absolute;left:0;right:0;bottom:0;height:260px;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.55))}
-.sst{position:absolute;left:36px;bottom:34px;color:#fff}
-.sstime{font-size:84px;font-weight:700;letter-spacing:-3px;line-height:1}
-.ssd{font-size:20px;font-weight:600;margin-top:6px;opacity:.92}
-.ssc{position:absolute;right:30px;bottom:36px;color:#fff;font-size:14px;font-weight:700;display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.35);padding:6px 14px 6px 6px;border-radius:20px}
-.ssc .ic{padding:3px}
 /* the home page (the only page) */
 .strip{position:absolute;left:0;top:0;width:1024px;height:640px}
 .pg{position:absolute;top:0;width:1024px;height:640px}
@@ -448,13 +440,6 @@ body #stage .chip.loc{outline:1px dashed rgba(255,255,255,.9);outline-offset:-2p
 .usc,.usnext{background:linear-gradient(#fff,#f0eee9);border:1px solid #c3beb4;border-radius:7px;box-shadow:inset 0 1px 0 #fff}
 .usc b{font-size:var(--t-xl);font-weight:400}.usc span{font-size:var(--t-xs)}
 .usnext{font-size:var(--t-s)}
-/* ---------- screensaver ---------- */
-.ss{background-size:cover}
-.sspill{position:absolute;left:22px;top:20px;padding:10px 18px 11px;border-radius:12px;color:#fff;border:1px solid rgba(0,0,0,.6);
- background:linear-gradient(rgba(60,60,66,.72),rgba(20,20,24,.72) 50%,rgba(6,6,8,.72) 51%,rgba(12,12,14,.72));box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 2px 6px rgba(0,0,0,.45);text-shadow:0 -1px 0 rgba(0,0,0,.7)}
-.sspill .t{font-size:44px;font-weight:400;letter-spacing:-1px;line-height:1}
-.sspill .d{font-size:var(--t-s);font-weight:700;margin-top:4px;color:#e9e9ee}
-.sscap{position:absolute;left:24px;bottom:10px;font-size:var(--t-xs);font-weight:700;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.75)}
 .calbody{height:calc(100% - 58px);box-sizing:border-box}
 .cal .mgrid{height:calc(100% - 22px)}
 .wkd span{padding-left:4px}
@@ -484,7 +469,7 @@ body.dark #stage .mailnav-btn:disabled,body.dark #stage .mailnav-btn.is-off{box-
 .bigcal .mgrid{flex:1;height:0;min-height:0}
 .bigcal .chip{min-height:24px;height:auto;line-height:22px;margin-bottom:2px;font-size:16px}.bigcal .dn{height:22px;line-height:22px}
 /* taste round: type floor + bone paper */
-h1.hd,h2.hd,h1.mxt,.sspill h1{margin:0}
+h1.hd,h2.hd,h1.mxt{margin:0}
 h1.hd,h2.hd{margin-bottom:8px}
 .chip{font-size:16px}
 .cal .chip{padding:0 3px}
@@ -494,9 +479,6 @@ h1.hd,h2.hd{margin-bottom:8px}
 /* polish: grouped rows never shrink; slider rows get full breathing room */
 .grp,.grp .row{flex-shrink:0}
 .maxp .slrow{padding-top:10px;padding-bottom:12px}
-/* screensaver: photo only; MOCK tag shrunk to a tiny corner mark */
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);margin:0}
-.ssonly .ss{z-index:1}
 /* big day-of-month beside the flip clock (Alex 2:43): iOS 6 Calendar red, glanceable across the room */
 .tdate{flex:1;align-items:center;text-align:center}
 .tdate b,.tdate .dmon{font-size:var(--t-m);font-weight:700;color:var(--sub);margin:0;line-height:1.2}
@@ -689,7 +671,7 @@ body.dark:not(.hy) #stage .bigcal{background:url(./assets/tex/paper-dark.png) #3
 .dkb{flex:1;min-width:0;height:48px;padding:2px 0 0;border:0;border-radius:12px;background:none;color:var(--ink);font:600 13px/15px FrameSans,Helvetica,Arial,sans-serif;white-space:nowrap;letter-spacing:-.2px}
 .dkb span{display:block;font-size:22px;line-height:26px}.dkb span .ki{display:block;width:28px;height:28px;margin:-1px auto 0}
 .dkb.on{background:linear-gradient(#c8607a,#a8405b);color:#fff}
-.dkg{flex:0 0 44px;height:44px;padding:8px;border:0;border-radius:12px;background:none;color:var(--sub)}.dkg svg{width:28px;height:28px}
+.dkg{flex:0 0 44px;height:44px;padding:8px;border:0;border-radius:12px;background:none;color:var(--sub)}.dkg svg{width:28px;height:28px}.dkg.on{background:linear-gradient(#c8607a,#a8405b);color:#fff}
 /* iOS-style mail count on the Packages dock icon. White ring keeps it clear on the November and Christmas docks, light and dark. */
 .dkb{overflow:visible}
 .dkb > span{position:relative}
@@ -787,15 +769,10 @@ body #doorpop .dpo b:after{content:'Connecting…'}
 body #doorpop[data-mode=offline] .dpo b:after{content:'Camera offline'}
 body #doorpop.campop .dpo b:after{content:'No picture yet · tap Refresh'}
 body #doorpop .dpv img:not([src])+.dpo{display:flex}
-/* Settings (rehaul, Alex 11/9): a rail of six groups beside one group's rows. Targets >= 56px (rail 60, rows 64), theme variables
-   only, so light and dark come from the same rules. */
+/* Settings: Look | Status in the header; rows stay above the dock. Theme variables only, so light and dark share these rules. */
 .stg{flex:1;display:flex;gap:20px;min-height:0;padding:4px 2px 0}
-.srail{flex:none;width:210px;display:flex;flex-direction:column;gap:6px}
-.stb{display:flex;align-items:center;height:60px;padding:0 20px;border-radius:14px;font:600 20px/1 FrameSans,Helvetica,Arial,sans-serif;color:var(--ink,#3b2430);background:var(--cellg,rgba(255,255,255,.46))}
-.stb.on{color:#fff;background:var(--accb,#a8405b)}
 .spns{flex:1;min-width:0}
 .spn{display:none}.spn.on{display:block}
-.sph{margin:6px 0 14px 4px;font:600 24px/1.2 FrameSans,Helvetica,Arial,sans-serif;color:var(--ink,#3b2430);text-shadow:none}
 .stg .grp .row{min-height:64px;padding:0 20px;font-size:20px;font-weight:600;color:var(--ink,#3b2430)}
 .stg .grp .row .v{display:flex;align-items:center;gap:8px;font-size:20px;font-weight:400;color:var(--sub,#5b4a55)}
 .stg .grp .row .ch{font-size:26px;color:var(--sub,#5b4a55)}
@@ -807,7 +784,7 @@ body.dark #stage .stg .hst.bad{color:#f0b54a}
 .stg .row svg{width:20px;height:20px}
 body #doorpop .dpr:disabled{opacity:.6}
 
-/* v11-calfix: text keeps a comfortable inset from container edges; B/E/A+S pills stay fully visible;
+/* v11-calfix: text keeps a comfortable inset from container edges; A/S/A+S pills stay fully visible;
    the camera feed fills the body and the zoom hint is a small overlay that fades. Chrome 106 safe. */
 #stage .calhd{padding:0 22px;box-sizing:border-box}
 #stage .tile.cal .calhd{padding:0 22px}
@@ -878,3 +855,17 @@ body #doorpop .dpf{position:absolute;left:0;right:0;top:0;bottom:0;z-index:3;hei
 body #doorpop .dpz{position:absolute;left:16px;bottom:16px}
 body #doorpop .dpr{position:absolute;right:16px;top:100px;pointer-events:auto;margin:0}
 body #doorpop .dpo{width:auto;max-width:72%;height:auto;padding:36px 48px;border-radius:20px}
+
+/* Settings Look | Status (replaces the six-tab rail markup) */
+.stg{flex-direction:column;gap:0;padding:0}
+.stg .spns,.stg .spn,.stg .grp{width:100%}
+.stg .grp.look .row{min-height:56px;}
+.stg .grp.status .row{min-height:48px;}
+.stg .grp .row.has-sub{min-height:62px;flex-wrap:wrap;align-items:center;padding-top:8px;padding-bottom:8px}
+.stg .grp .row .sub{flex:0 0 100%;margin-top:2px;font-size:15px;font-weight:400;color:var(--sub,#5b4a55);line-height:18px}
+.stg .grp .boost{margin-right:10px;font-size:16px;color:var(--sub,#5b4a55)}
+.stg .stver{margin:8px 20px 0;font-size:14px;font-weight:400;color:var(--sub,#5b4a55)}
+.stg .wifitk{margin-right:8px;vertical-align:-2px;color:var(--sub,#5b4a55)}
+.stg .grp.status{overflow-y:auto}
+.dlive .ki{display:inline-block;vertical-align:-3px;margin-right:4px}
+.holst{display:inline-block;vertical-align:-2px;color:#f08a00}

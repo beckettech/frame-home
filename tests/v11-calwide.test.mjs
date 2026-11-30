@@ -51,7 +51,7 @@ assert.ok(!dash.includes("['app/who'"), 'Who\'s home is off the dock (Alex 11/9)
 for (const r of ['today', 'calendar', 'app/meals', 'app/checklist', 'app/packages', 'weather', 'app/us', 'app/photo']) assert.ok(dash.includes("['" + r + "'"), 'dock opens ' + r);
 assert.ok(!dash.includes("['app/recipes'"), 'Recipes left the dock (Alex 11/10)');
 assert.ok(!dash.includes("['app/home'"), 'the Coming-soon smart-home app is off the dock'); assert.ok(dash.includes("['today', 'home', 'Home']"), 'Today is Home on the dock');
-assert.match(dash, /class="dkg" data-go="#settings"/, 'the dock ends in the small Settings gear');
+assert.match(dash, /class="dkg' \+ \(dockHit\(route, 'settings'\) \? ' on' : ''\) \+ '" data-go="#settings"/, 'the dock ends in the small Settings gear');
 assert.ok(!/laneOn !== notes\.length/.test(dash), 'no love-note lane to open or close any more');
 
 const long = 'Anniversary dinner party';

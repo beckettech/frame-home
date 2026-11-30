@@ -90,7 +90,8 @@ assert(/New Year&#39;s Day|New Year's Day/.test(cv) && /Fri Jan 1<\/div><div cla
 // M9 (M6-M8 lived on pages 2/3, gone 11/9)
 {
   const more = await import('../src/v10/more.js');
-  assert(!/class="tog/.test(more.maxSettings(now).replace(/<div class="row" data-act="snow"[^>]*>Snow<span class="v"><span class="tog[^]*?<\/div>/, '')), 'M9: Settings has no fake toggle (Snow is a working one, data-act="snow")');
+  var setHtml = more.maxSettings(now).replace(/<div class="row[^"]*"[^>]*data-act="(?:snow|autodim|photo)"[^>]*>[\s\S]*?<\/div>/g, '');
+  assert(!/class="tog/.test(setHtml), 'M9: Settings has no fake toggle (Snow, Auto-dim and Photo are working ones)');
 }
 // M-E (Tester): M5 dots hidden behind full-screen views, M11 active-seg pulse/reset, M13 48 px segments + Prev/Next, M14 row feedback
 {
@@ -129,7 +130,7 @@ assert(/New Year&#39;s Day|New Year's Day/.test(cv) && /Fri Jan 1<\/div><div cla
   assert.deepStrictEqual(await parseAsync(ics), parseICS(ics));
 }
 // Lows: L1 Settings says v11, __FRAME_BRIDGE only in VITE_STAGING builds (L3 Scenes was removed 11/16)
-assert.match(readFileSync(new URL('../src/v10/more.js', import.meta.url), 'utf8'), /row\('Version', 'v11 · ' \+ \(typeof __BUILD__ !== 'undefined' \? __BUILD__ : 'dev'\)\)/);
+assert.match(readFileSync(new URL('../src/v10/more.js', import.meta.url), 'utf8'), /class="stver">v11 · ' \+ \(typeof __BUILD__ !== 'undefined' \? __BUILD__ : 'dev'\)/);
 assert.match(readFileSync(new URL('../src/lib/calendar-data.js', import.meta.url), 'utf8'), /STAGING && typeof window/);
 // L-N2: a bridge 404/500 on Other networks shows the failure text (readable CORS response, not no-cors)
 assert.match(src('v10/dash.js'), /fetch\(openUrl\('wifi'\), \{ cache: 'no-store' \}\)\.then\(function \(r\) \{ if \(!r\.ok\) throw r;/);

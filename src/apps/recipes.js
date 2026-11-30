@@ -5,13 +5,14 @@ import * as R from '../lib/recipes.js';
 import * as L from '../lib/lists.js';
 import { syncData } from '../lib/data-bridge.js';
 import { onRetry } from '../lib/offline.js';
+import { ki } from '../v10/kubai.js';
 export var getRecipes = R.getAll;
 var EMOJI = ['🍝', '🥗', '🍲', '🍕', '🌮', '🍗', '🥘', '🍜', '🥞', '🍪', '🥪', '🍽️'];
 var timers = {};
 function beep() { /* muted: Alex 2026-11-19, keyboard clicks only */ }
 export function addToGroceries(r, factor) { var st = L.load(), res = L.addMany(st, L.groceriesList(st), R.entriesFor(r, factor)); L.persist(st); return res.added + ' added to Groceries' + (res.dupes ? ', ' + res.dupes + ' already on the list' : ''); }
 export default {
-  id: 'recipes', name: 'Recipes', icon: '🍳',
+  id: 'recipes', name: 'Recipes', icon: 'frying-pan',
   mount: function (root, ctx) {
     var view = { mode: 'list', r: null, step: 0, serves: 0, draft: null }, msg = '', tick, deep = (ctx && ctx.args) || [];
     if (deep[0] === 'cook') { var r0 = R.findRecipe(deep[1]); if (r0) view = { mode: 'cook', r: r0, step: +deep[2] || 0, serves: r0.serves }; }
@@ -22,7 +23,7 @@ export default {
       root.appendChild(bar('Recipes', [h('button', { class: 'btn primary', onclick: function () { go({ mode: 'edit', draft: { title: '', emoji: '🍽️', serves: 2, ing: '', steps: '' } }); } }, '＋ New recipe')]));
       if (DEMO && samples) root.appendChild(h('div', { class: 'sample-banner' }, ['SAMPLE RECIPES – NOT YOURS ', h('button', { class: 'btn', style: 'padding:2px 12px;margin-left:12px;font-size:13px', onclick: function () { save(R.SAMPLE_KEY, false); render(); } }, 'Hide')]));
       if (!rs.length) {
-        root.appendChild(h('div', { class: 'glass cal-empty' }, [h('div', { style: 'font-size:54px' }, '🍳'), h('h2', null, 'Your recipe box is ready'),
+        root.appendChild(h('div', { class: 'glass cal-empty' }, [h('div', { class: 'empty-ic', html: ki('frying-pan', 56) }), h('h2', null, 'Your recipe box is ready'),
           h('p', null, 'No recipes yet. Tap “New recipe” to add your first family favorite.')].concat(DEMO ? [h('button', { class: 'btn', style: 'margin:14px 0 0', onclick: function () { save(R.SAMPLE_KEY, true); render(); } }, 'Show sample recipes (labeled, for a preview only)')] : [])));
         return;
       }
@@ -39,7 +40,7 @@ export default {
       root.appendChild(h('div', { class: 'cols', style: 'height:calc(100% - 60px)' }, [
         h('div', { class: 'glass list-col', style: 'width:360px' }, [h('div', { class: 'row', style: 'margin:0 0 8px' }, [h('b', { style: 'flex:1' }, 'Serves ' + view.serves), h('button', { class: 'btn', onclick: function () { if (view.serves > 1) { view.serves--; render(); } } }, '−'), h('button', { class: 'btn', onclick: function () { view.serves++; render(); } }, '+')]),
           h('ul', null, r.ingredients.map(function (g) { return h('li', { style: 'list-style:none;font-size:19px;padding:7px 0;border-bottom:1px solid var(--line)' }, R.formatIngredient(g, factor)); })),
-          h('button', { class: 'btn', style: 'margin:14px 0 0;width:100%', onclick: function () { msg = addToGroceries(r, factor); render(); } }, '🛒 Add to Groceries'), h('div', { class: 'muted', style: 'margin-top:8px;font-size:14px' }, msg)]),
+          h('button', { class: 'btn', style: 'margin:14px 0 0;width:100%', onclick: function () { msg = addToGroceries(r, factor); render(); } }, [h('span', { class: 'btnk', html: ki('shopping-cart', 18) }), ' Add to Groceries']), h('div', { class: 'muted', style: 'margin-top:8px;font-size:14px' }, msg)]),
         h('div', { class: 'glass main-col', style: 'overflow:auto' }, r.steps.map(function (t, i) { return h('div', { style: 'font-size:21px;line-height:1.4;padding:10px 0;border-bottom:1px solid var(--line)' }, [h('b', { style: 'color:var(--acct);margin-right:10px' }, (i + 1) + '.'), t.replace(/\{\{(\d+) ?(min|sec)\}\}/g, '$1 $2')]); })),
       ]));
     }
@@ -66,14 +67,15 @@ export default {
       stepEl.textContent = text.replace(/\{\{(\d+) ?(min|sec)\}\}/g, '$1 $2');
       (text.match(/\{\{\d+ ?(min|sec)\}\}/g) || []).forEach(function (m, i) {
         var n = parseInt(m.replace(/\D/g, ''), 10), secs = m.indexOf('min') > -1 ? n * 60 : n, key = r.id + view.step + '_' + i, t = timers[key];
-        var label = t ? (t.left <= 0 ? '⏰ Done!' : '⏱ ' + Math.floor(t.left / 60) + ':' + ('0' + (t.left % 60)).slice(-2)) : '▶ Start ' + n + ' ' + (m.indexOf('min') > -1 ? 'min' : 'sec') + ' timer';
-        timerRow.appendChild(h('button', { class: 'timer' + (t ? (t.left <= 0 ? ' ding' : ' run') : ''), onclick: function () { if (timers[key]) delete timers[key]; else timers[key] = { left: secs }; render(); } }, label));
+        var running = !!t, done = t && t.left <= 0, clock = t && !done ? (Math.floor(t.left / 60) + ':' + ('0' + (t.left % 60)).slice(-2)) : '';
+        var lab = done ? ' Done!' : (running ? ' ' + clock : ' Start ' + n + ' ' + (m.indexOf('min') > -1 ? 'min' : 'sec') + ' timer');
+        timerRow.appendChild(h('button', { class: 'timer' + (t ? (t.left <= 0 ? ' ding' : ' run') : ''), onclick: function () { if (timers[key]) delete timers[key]; else timers[key] = { left: secs }; render(); } }, [h('span', { class: 'btnk', html: ki(done ? 'circle-alert' : 'timer', 16) }), lab]));
       });
       root.appendChild(h('div', { class: 'cook' }, [
         h('div', { class: 'glass side' }, [h('div', { class: 'toolbar' }, [h('h2', { style: 'font-size:24px' }, r.emoji + ' ' + r.title)]),
           h('div', { class: 'row scale' }, [h('span', { style: 'font-size:18px;flex:1' }, 'Serves ' + view.serves), h('button', { class: 'btn', onclick: function () { if (view.serves > 1) { view.serves--; render(); } } }, '−'), h('button', { class: 'btn', onclick: function () { view.serves++; render(); } }, '+')]),
           h('ul', { style: 'margin-top:12px' }, r.ingredients.map(function (g) { return h('li', null, R.formatIngredient(g, factor)); })),
-          h('button', { class: 'btn', style: 'margin:14px 0 0;width:100%', onclick: function () { msg = addToGroceries(r, factor); render(); } }, '🛒 Add to Groceries'), h('div', { class: 'muted', style: 'margin-top:8px;font-size:14px' }, msg)]),
+          h('button', { class: 'btn', style: 'margin:14px 0 0;width:100%', onclick: function () { msg = addToGroceries(r, factor); render(); } }, [h('span', { class: 'btnk', html: ki('shopping-cart', 18) }), ' Add to Groceries']), h('div', { class: 'muted', style: 'margin-top:8px;font-size:14px' }, msg)]),
         h('div', { class: 'glass stage' }, [h('div', { class: 'stepno' }, 'Step ' + (view.step + 1) + ' of ' + Math.max(1, r.steps.length)), stepEl, timerRow,
           h('div', { class: 'row' }, [h('button', { class: 'btn', onclick: function () { go({ mode: 'view', r: r, serves: view.serves }); } }, '✕ Exit'), h('div', { style: 'flex:1' }),
             h('button', { class: 'btn', style: 'font-size:24px;padding:16px 32px', onclick: function () { if (view.step > 0) { view.step--; render(); } } }, '‹ Back'),

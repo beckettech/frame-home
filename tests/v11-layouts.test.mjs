@@ -1,4 +1,4 @@
-// Home layout setting (Alex 11/10, 8:55 AM): A (calendar full width, tiles in a row) is the default; Settings > Display > Layout
+// Home layout setting (Alex 11/10, 8:55 AM): A (calendar full width, tiles in a row) is the default; Settings > Look > Layout
 // switches to B (calendar wider, 250px tile column) live and it stays across reloads. Unit part always runs; the browser part
 // (built dist, headless Chrome, touch) is skipped, loudly, without puppeteer-core / Chrome, like v11-taps.
 import test from 'node:test';
@@ -60,10 +60,10 @@ test('Settings > Layout switches live, survives a reload, taps still work', { sk
       return { dx: b.left - r.left, dy: b.top - r.top, fit: n.scrollHeight <= n.clientHeight + 1 && n.scrollWidth <= n.clientWidth + 1, rad: getComputedStyle(n).borderTopLeftRadius, cell: getComputedStyle(c).borderTopLeftRadius, gap: ch ? ch.getBoundingClientRect().top - b.bottom : 1 }; });
       assert.ok(Math.abs(g.dx) < 0.5 && Math.abs(g.dy) < 0.5, l + ': today badge flush in the corner ' + JSON.stringify(g)); assert.ok(g.fit, l + ': date not clipped'); assert.equal(g.rad, g.cell, l + ': follows the cell radius'); assert.ok(g.gap >= 0, l + ': clear of the first event'); };
     await badge('A');
-    await tap('#stage .dkg'); await p.waitForSelector('[data-act="layout:calendar + side tiles (b)"]', { timeout: 8000 });
+    await tap('#stage .dkg'); await p.waitForSelector('[data-act="layout:split"]', { timeout: 8000 });
     const t0 = await p.evaluate(() => performance.timeOrigin);
-    await tap('[data-act="layout:calendar + side tiles (b)"]');
-    assert.equal(await p.$eval('[data-act="layout:calendar + side tiles (b)"]', e => e.className), 'on', 'the segment marks B');
+    await tap('[data-act="layout:split"]');
+    assert.equal(await p.$eval('[data-act="layout:split"]', e => e.className), 'on', 'the segment marks B');
     await home(); s = await state(); assert.match(s.cls, /\blayout-b\b/); assert.ok(!/\blayout-a\b/.test(s.cls)); assert.equal(s.calW, 740, 'B: the calendar beside the tile column');
     await badge('B');
     assert.equal(await p.evaluate(() => performance.timeOrigin), t0, 'switched live, no reload');
@@ -75,7 +75,7 @@ test('Settings > Layout switches live, survives a reload, taps still work', { sk
     await home(); const m0 = await p.$eval('#stage .tile.cal', e => e.className); await tap('#stage .calhd .cvt');
     await p.waitForFunction(m => document.querySelector('#stage .tile.cal').className !== m, { timeout: 8000 }, m0).catch(() => {});
     assert.notEqual(await p.$eval('#stage .tile.cal', e => e.className), m0, 'Month/Week toggles in B');
-    await home(); await tap('#stage .dkg'); await tap('[data-act="layout:wide calendar (a)"]'); await home();
+    await home(); await tap('#stage .dkg'); await tap('[data-act="layout:wide"]'); await home();
     s = await state(); assert.match(s.cls, /\blayout-a\b/); assert.equal(s.calW, 1000, 'back to A live');
     assert.deepEqual(errs, [], 'no uncaught errors');
   } finally { await b.close(); srv.close(); rmSync(out, { recursive: true, force: true }); }

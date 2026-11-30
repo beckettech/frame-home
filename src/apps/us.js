@@ -5,16 +5,18 @@ import { comingSoon } from '../lib/soon.js';
 import { SAMPLE_KEY, usSample, noteWhen } from '../lib/us-sample.js';
 import { liveOn, notesHistory } from '../v10/live.js';
 import { S as V } from '../v10/ui.js';
+import { ki } from '../v10/kubai.js';
 export function loveList(live, v11) { var l = (live && live.length ? live : v11 || []); return { n: l.length, top: l.slice(0, 3) }; }
 export default {
-  id: 'us', name: 'Us', icon: '💌',
+  id: 'us', name: 'Us', icon: 'heart',
   mount: function (root) {
     var sampleOn = DEMO && store(SAMPLE_KEY, false), view = 'home', notes = [], more = false, cursor = null, loading = false;
     root.className = ((root.className || '') + ' usroot').replace(/^\s+/, '');
     function setTitle(t) { var el = document.querySelector('#max .mxt'); if (el) el.textContent = t; }
     function card(cls, title, icon, text, what, body) {
       if (body) return h('div', { class: 'glass us-card ' + cls }, [h('h4', null, title), body]);
-      return h('div', { class: 'glass us-card ' + cls, onclick: function () { comingSoon(what); } }, [h('h4', null, title), h('div', { class: 'us-ic' }, icon), h('p', { class: 'muted' }, text), h('span', { class: 'soon-pill' }, 'Coming soon')]);
+      var icel = typeof icon === 'string' && icon.charAt(0) === '<' ? h('div', { class: 'us-ic', html: icon }) : h('div', { class: 'us-ic' }, icon);
+      return h('div', { class: 'glass us-card ' + cls, onclick: function () { comingSoon(what); } }, [h('h4', null, title), icel, h('p', { class: 'muted' }, text), h('span', { class: 'soon-pill' }, 'Coming soon')]);
     }
     function setSample(v) { sampleOn = v; save(SAMPLE_KEY, v); if (v) useSample(); else { notes = []; cursor = null; more = false; pull(); } render(); }
     function useSample() {
@@ -67,12 +69,12 @@ export default {
       }
       var page = h('div', { class: 'us-page' }); root.appendChild(page);
       var S = DEMO && sampleOn ? usSample() : null;
-      if (DEMO && !S) page.appendChild(h('div', { class: 'toolbar' }, [h('button', { class: 'btn', onclick: function () { setSample(true); } }, 'Show sample (labeled, for a preview only)')]));
+      if (DEMO && !S) page.appendChild(h('div', { class: 'toolbar' }, [h('button', { class: 'btn', onclick: function () { setSample(true); } }, 'Show sample')]));
       if (DEMO && S) page.appendChild(h('div', { class: 'sample-banner' }, ['SAMPLE CONTENT – NOT YOURS ', h('button', { class: 'btn', style: 'padding:2px 12px;margin-left:12px;font-size:13px', onclick: function () { setSample(false); } }, 'Hide')]));
       page.appendChild(h('div', { class: 'us-grid' }, [
-        card('big', 'Our lists', '🎬', 'Movies to watch, a bucket list and more, just for the two of you.', 'Our lists', S && h('div', null, S ? S.lists.map(function (l) { return h('div', { style: 'margin-bottom:12px' }, [h('div', { style: 'font-weight:700;font-size:20px;margin-bottom:4px' }, l.title)].concat(l.items.map(function (i) { return h('div', { style: 'font-size:18px;padding:3px 0' }, '• ' + i); }))); }) : [])),
-        card('', 'Love notes', '💌', 'Little notes for each other.', 'Love notes', loveBody(S)),
-        card('', 'Together', '💕', 'Counting our days together.', 'Days together', S && h('div', null, [h('div', { class: 'us-ic' }, '💕'), h('p', null, S.together.label)]))]));
+        card('big', 'Our lists', ki('film', 56), 'Movies to watch, a bucket list and more.', 'Our lists', S && h('div', null, S ? S.lists.map(function (l) { return h('div', { style: 'margin-bottom:12px' }, [h('div', { style: 'font-weight:700;font-size:20px;margin-bottom:4px' }, l.title)].concat(l.items.map(function (i) { return h('div', { style: 'font-size:18px;padding:3px 0' }, '• ' + i); }))); }) : [])),
+        card('', 'Love notes', ki('heart', 56), 'Little notes for each other.', 'Love notes', loveBody(S)),
+        card('', 'Together', ki('heart', 56), 'Counting our days together.', 'Days together', S && h('div', null, [h('div', { class: 'us-ic', html: ki('heart', 56) }), h('p', null, S.together.label)]))]));
     }
     function pull(reset) {
       if (reset !== false) { notes = []; cursor = null; more = false; }

@@ -33,12 +33,13 @@ function mount() {
     fl.push({ x: Math.random() * CW, y: Math.random() * CH, s: s, a: near ? 0.8 + Math.random() * 0.15 : 0.45 + Math.random() * 0.2, v: near ? 18 + Math.random() * 12 : 8 + Math.random() * 8,
       p: Math.random() * 6.3, w: near ? 9 : 5, r: Math.random() * 6.3, sp: (Math.random() - 0.5) * 1.2 }); }
 }
-// scan L4: flakes fade to a third over text (dates, chips, temps, labels). A 20 css-px grid of text boxes, rebuilt once a second by tick().
-var GW = 64, MASK = new Uint8Array(GW * 40), TXT = '#stage .mt, #stage .oldd, #stage .cvt, #stage .legend, #stage .dn, #stage .chip, #stage .more, #stage .wvw, #stage .wxtemp, #stage .wxrow, #stage .wxloc, #stage .wxtop, #stage .wxhr, #stage .holtx, #stage .dsqc, #stage .lovenote, .notemore';
+// flakes fade almost out over text (dates, chips, temps, labels). A 20 css-px grid of text boxes, padded, rebuilt once a second by tick().
+var GW = 64, MASK = new Uint8Array(GW * 40), TXT = '#stage .mt, #stage .oldd, #stage .cvt, #stage .legend, #stage .dn, #stage .chip, #stage .more, #stage .wvw, #stage .wxtemp, #stage .wxrow, #stage .wxloc, #stage .wxtop, #stage .wxbig, #stage .wxs, #stage .wxhr, #stage .holtx, #stage .dsqc, #stage .lovenote, #stage .mxt, #stage .row, #stage .calhd, .notemore';
 function maskText() {
   MASK.fill(0); var els = document.querySelectorAll(TXT), i, r, x, y;
   for (i = 0; i < els.length; i++) { r = els[i].getBoundingClientRect(); if (!r.width) continue;
-    for (y = Math.max(0, r.top / 20 | 0); y <= Math.min(39, r.bottom / 20 | 0); y++) for (x = Math.max(0, r.left / 20 | 0); x <= Math.min(GW - 1, r.right / 20 | 0); x++) MASK[y * GW + x] = 1; }
+    var pad = 12;
+    for (y = Math.max(0, (r.top - pad) / 20 | 0); y <= Math.min(39, (r.bottom + pad) / 20 | 0); y++) for (x = Math.max(0, (r.left - pad) / 20 | 0); x <= Math.min(GW - 1, (r.right + pad) / 20 | 0); x++) MASK[y * GW + x] = 1; }
 }
 function frame(t) {
   raf = requestAnimationFrame(frame);
@@ -48,7 +49,7 @@ function frame(t) {
   for (i = 0; i < N; i++) {
     f = fl[i]; g = spr[f.s]; h = g.width / 2; f.y += f.v * dt; f.p += dt * 0.9; f.r += f.sp * dt;
     if (f.y > CH + h) { f.y = -h; f.x = Math.random() * CW; }
-    var fx = f.x + Math.sin(f.p) * f.w, k = (f.y / 10 | 0) * GW + (fx / 10 | 0); cx.globalAlpha = MASK[k] ? f.a * 0.33 : f.a; cx.setTransform(Math.cos(f.r), Math.sin(f.r), -Math.sin(f.r), Math.cos(f.r), f.x + Math.sin(f.p) * f.w, f.y); cx.drawImage(g, -h, -h);
+    var fx = f.x + Math.sin(f.p) * f.w, k = (f.y / 10 | 0) * GW + (fx / 10 | 0); cx.globalAlpha = MASK[k] ? f.a * 0.08 : f.a; cx.setTransform(Math.cos(f.r), Math.sin(f.r), -Math.sin(f.r), Math.cos(f.r), f.x + Math.sin(f.p) * f.w, f.y); cx.drawImage(g, -h, -h);
   }
 }
 function tick() { // starts / stops the loop; on visibilitychange, a Settings tap and every second

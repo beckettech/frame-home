@@ -7,7 +7,6 @@ import { nextHoliday } from '../lib/holidays.js';
 import { monthTitle, monthCells, who, shortTitle, chipTime, esc, ymd, MONTHS } from './model.js';
 import { spanRow } from './span.js';
 import { eventsIn, covers, oldData } from './feed.js';
-import * as I from './icons.js';
 import { ki, wxName } from './kubai.js';
 import * as FX from './fixture.js';
 import * as PH from '../lib/photo.js';
@@ -38,7 +37,7 @@ export function camSet(list) {
 // the square: the shown camera's latest snapshot cover-fit (dash.js pulls it every 45 s while on screen) and only its name
 // ("Front door" for the doorbell); the pop-up keeps "Updated / last seen h:mm". No camera or no frame yet -> a calm card.
 // No switcher dots (Alex 12:36 PM): the tile is the front door only (camSet puts it first; S.camI stays 0). Ids: camsq / camsqc (camera list) or doorsq / doorsqc (older server).
-export var DCAM = '<svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true"><rect x="2" y="7" width="14" height="10" rx="2.5" fill="currentColor"/><path d="M17 10.5l5-3v9l-5-3z" fill="currentColor"/></svg>';
+export var DCAM = ki('camera', 40, 'dcam');
 export var DOOR_STALE = 120e3;
 export function doorSqCap(d, now) { return d && d.at ? (d.err || +now - d.at > DOOR_STALE ? 'last seen ' : 'Updated ') + hm(new Date(d.at)) : ''; }
 export function camSq(cams, i, snaps, door, now, net) { // net: '' (no key / fine) | 'wait' (key, first reply pending) | 'down' (Frame Home or HA unreachable)
@@ -85,9 +84,9 @@ export function homeTiles() {
 function photoInfo(now) { var p = PH.isEnabled() ? PH.todayPhoto(now) : null; return p ? { url: p.url, n: PH.widgetList().length } : DEMO ? { url: FX.PHOTO, n: FX.PHOTO_COUNT } : null; }
 export function photosTile(now, bare) { // bare (home): just the photo, no caption
   var p = photoInfo(now);
-  if (!p) return hd('Photos') + '<div class="tile0">' + ic(I.PHOTOS, '#ff2d55', 56) + '<b>No photos yet</b><span>' + (PH.isEnabled() ? 'Add photos to the shared iCloud album and they show up here' : 'Link a shared iCloud album in Frame Home') + '</span></div>';
+  if (!p) return hd('Photos') + '<div class="tile0">' + ic(ki('images', 56), '#ff2d55', 56) + '<b>No photos yet</b><span>' + (PH.isEnabled() ? 'Add photos to the shared iCloud album and they show up here' : 'Link a shared iCloud album in Frame Home') + '</span></div>';
   if (bare) return '<div class="pbig solo bare"><img class="pcov" alt="Photo of the day" src="' + p.url + '" width="' + SQ + '" height="' + SQ + '" decoding="async"></div>';
-  return hd('Photos') + '<div class="pbig solo"><img class="pcov" alt="" src="' + p.url + '" width="' + SQ + '" height="' + SQ + '" decoding="async"></div><div class="sm">' + ic(I.PHOTOS, '#fff', 22) + ' Shared iCloud album · ' + p.n + (p.n === 1 ? ' photo' : ' photos') + '</div>'; // v11e: one photo of the day; tap opens the album (#app/photo)
+  return hd('Photos') + '<div class="pbig solo"><img class="pcov" alt="" src="' + p.url + '" width="' + SQ + '" height="' + SQ + '" decoding="async"></div><div class="sm">' + ki('images', 22, 'phalb') + ' Shared iCloud album · ' + p.n + (p.n === 1 ? ' photo' : ' photos') + '</div>'; // v11e: one photo of the day; tap opens the album (#app/photo)
 }
 export function hd(t, tag) { tag = tag || 'div'; return '<' + tag + ' class="hd">' + t + ' <b>&#8250;</b></' + tag + '>'; }
 export function ic(svg, bg, size, cls) { return '<span class="ic' + (cls ? ' ' + cls : '') + '" style="background-color:' + bg + ';width:' + size + 'px;height:' + size + 'px">' + svg + '</span>'; }
@@ -204,12 +203,16 @@ export function rainPop(w, now) { var h = hoursToday(w, now), p = h.length ? Mat
 function DROP() { return ki('droplet', 16, 'wxdrop'); }
 function SUNSET() { return ki('sunset', 19, 'wxsset'); }
 function deg(v) { return typeof v === 'number' && isFinite(v) ? Math.round(v) + '°' : ''; }
+export function dailyOf(w, now) { // today's daily row, or the last one the feed has when today is missing (stale feed)
+  var k = dkey(now), d = w && w.daily || [], t = d.filter(function (x) { return x.date === k; })[0];
+  return t || d[d.length - 1] || null;
+}
 // the home Weather square (Alex 11/10, 11:19 AM, replaces the 11/9 temp-only rule): the sky (a soft gradient by condition and
 // time of day), the art, the place (11:27 AM: Frame Home's name, else config's), the big temp, then one small row: today's H / L, sunset, a rain chance at 30%+. A missing field is left out.
 export function weatherCard(w, now, lt) {
   now = now || clockNow();
   if (!w || !w.cur) return '<div class="wsky wx-cloud"><div class="wxi">' + wxArt(3, false, 132) + '</div><div class="wxtemp">--°</div></div>';
-  var sc = wxScene(w, now), pop = rainPop(w, now), t = w.daily && w.daily.filter(function (x) { return x.date === dkey(now); })[0], hi = deg(t && t.hi), lo = deg(t && t.lo), ss = wxSunset(w, now);
+  var sc = wxScene(w, now), pop = rainPop(w, now), t = dailyOf(w, now), hi = deg(t && t.hi), lo = deg(t && t.lo), ss = wxSunset(w, now);
   var row = (hi && lo ? '<span>H ' + hi + ' · L ' + lo + '</span>' : '') + (ss ? '<span>' + SUNSET() + ss + '</span>' : '') + (pop >= 30 ? '<span class="wxpop">' + DROP() + pop + '%</span>' : '');
   return '<div class="wsky wx-' + sc.sky + '">' + (sc.night ? STARS : '') + '<div class="wxi">' + wxArt(w.cur.code, sc.night, 132) + '</div><div class="wxtemp">' + Math.round(w.cur.temp) + '°</div>' +
     (row ? '<div class="wxrow">' + row + '</div>' : '') + ltBadge(lt) + '<div class="wxloc">' + (w.place ? esc(String(w.place).split(',')[0]) : place()) + '</div></div>'; // after the badge: B hides it under one
@@ -306,7 +309,7 @@ export function monthGrid(y, m, big, now, fitH) {
   cells.forEach(function (c, ci) {
     var cls = 'cell' + (c.out ? ' out' : '') + (c.today ? ' today' : c.past ? ' past' : ''), evs = c.out ? [] : spItems(rows[Math.floor(ci / 7)][ci % 7]), h = c.out ? null : hol[c.day];
     if (h) cls += ' holi';
-    var f = fitChips(evs, fitH / (cells.length / 7) - (big ? 30 : 17), big ? FIT.big : FIT.mo), inner = '<div class="dn"><span>' + c.day + '</span>' + (h ? '<em>' + (big ? esc(h) : I.STAR) + '</em>' : '') + (f.inline ? '<b class="more in">+' + f.more + '</b>' : '') + '</div>';
+    var f = fitChips(evs, fitH / (cells.length / 7) - (big ? 30 : 17), big ? FIT.big : FIT.mo), inner = '<div class="dn"><span>' + c.day + '</span>' + (h ? '<em>' + (big ? esc(h) : ki('star', 16, 'holst')) + '</em>' : '') + (f.inline ? '<b class="more in">+' + f.more + '</b>' : '') + '</div>';
     f.big = false; // month cells: titles only, no time
     out += '<div class="' + cls + '" data-day="' + ymd(c.date) + '">' + inner + chips(f, true) + (c.out || evs.length ? '' : cellDeco(y, m, c.day)) + '</div>'; // a themed doodle on an empty day only
   });

@@ -41,7 +41,7 @@ assert.equal(fhCar.some(c => /new car/i.test(c.title)), false);
 
 const dash = fs.readFileSync(new URL('../src/v10/dash.js', import.meta.url), 'utf8');
 const tile = dash.slice(dash.indexOf('function countdownTile'), dash.indexOf('function page1'));
-assert(/I\.STAR/.test(tile) && !/I\.CAR/.test(tile) && !/cdcap/.test(tile), 'empty countdown uses a neutral star and no caption');
+assert(/ki\('star'/.test(tile) && !/I\.CAR/.test(tile) && !/cdcap/.test(tile), 'empty countdown uses a neutral star and no caption');
 const more = fs.readFileSync(new URL('../src/v10/more.js', import.meta.url), 'utf8');
 const cards = more.slice(more.indexOf('function maxCountdowns'), more.indexOf('function maxSettings'));
 assert(!/I\.CAR/.test(cards), 'countdown cards do not use the car icon');

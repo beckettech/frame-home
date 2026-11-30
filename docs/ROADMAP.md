@@ -14,14 +14,15 @@ The first snapshot includes:
 
 Sample names in the demo are Alex and Sam. Real calendar links, tokens and device details belong in uncommitted config, as shown in `config/.env.example`.
 
+The first snapshot has been updated with the cleaned-up Settings (Look and Status), dock selection, stale-weather handling, snow and seasonal bar fixes, quieter Us copy, the Kubai Icons 0.13.1 MIT subset, and matching copy in Frame Home.
+
 ## Next
 
 Work should land in this order:
 
-1. **Visual cleanup.** A pass on spacing, Settings, the dock and the bundled icons is being finished first on a private branch. Public parity should follow that work, so this tree gets the cleaned-up UI rather than a fork of the older screens.
-2. **Generic guides.** Short public versions of the remaining how-to notes: sleep and brightness, photo of the day, love notes, the lightning map, the doorbell popup, and the data feeds the bridge can push. No household or device-specific detail.
-3. **Signed updates, as config.** A generic client for pulling a signed dashboard bundle can ship later. Every host, key path and kiosk package name should come from config or environment variables, never from a baked-in server.
-4. **Device adapters.** Scripts that were written for one make of frame stay out. What can ship is documentation and small adapters: how to set the kiosk package (`KIOSK`), how to hook sleep and brightness, and how to install the bridge over ADB, so someone else's frame can use the same app.
+1. **Generic guides.** Short public versions of the remaining how-to notes: sleep and brightness, photo of the day, love notes, the lightning map, the doorbell popup, and the data feeds the bridge can push. No household or device-specific detail.
+2. **Signed updates, as config.** A generic client for pulling a signed dashboard bundle can ship later. Every host, key path and kiosk package name should come from config or environment variables, never from a baked-in server.
+3. **Device adapters.** Scripts that were written for one make of frame stay out. What can ship is documentation and small adapters: how to set the kiosk package (`KIOSK`), how to hook sleep and brightness, and how to install the bridge over ADB, so someone else's frame can use the same app.
 
 ## Stays out
 

@@ -6,6 +6,7 @@ import * as R from '../lib/recipes.js';
 import * as L from '../lib/lists.js';
 import { syncData } from '../lib/data-bridge.js';
 import { store, save } from '../lib/util.js';
+import { ki } from '../v10/kubai.js';
 // Sample dinners, rotated so index 0 (Tacodillas) lands on today's weekday.
 var SAMPLE_PLAN = ['Sample: Tacodillas', 'Sample: Chicken bowl', 'Sample: Steak', 'Sample: Spaghetti', 'Sample: Tacos', 'Sample: Pulled pork', 'Sample: Burgers'];
 function sampleFor(i, today) { return SAMPLE_PLAN[(i - today.getDay() + 7) % 7]; }
@@ -40,7 +41,7 @@ export default {
       var offWeek = !sameDay(start, addDays(clockNow(), -clockNow().getDay()));
       root.appendChild(h('div', { class: 'toolbar' }, [h('h2', { class: 'mh' }, MONTHS[start.getMonth()] + ' ' + start.getDate() + ' – dinners'), h('span', { class: 'muted', style: 'margin-right:8px' }, msg),
         offWeek ? h('button', { class: 'btn', onclick: function () { cursor = clockNow(); msg = ''; render(); } }, 'This week') : null,
-        h('button', { class: 'btn primary', onclick: addGroceries }, '🛒 Add to Groceries')]));
+        h('button', { class: 'btn primary', onclick: addGroceries }, [h('span', { class: 'btnk', html: ki('shopping-cart', 18) }), ' Add to Groceries'])]));
       root.appendChild(h('button', { type: 'button', class: 'mailnav-btn prev', 'aria-label': 'Previous week', onclick: function () { cursor = addDays(cursor, -7); msg = ''; render(); } }, '‹'));
       root.appendChild(h('button', { type: 'button', class: 'mailnav-btn next', 'aria-label': 'Next week', onclick: function () { cursor = addDays(cursor, 7); msg = ''; render(); } }, '›'));
       if (isSample()) root.appendChild(h('div', { class: 'sample-banner' }, ['SAMPLE MEAL PLAN – NOT YOUR PLAN ', h('button', { class: 'btn', style: 'padding:2px 12px;margin-left:12px;font-size:13px', onclick: function () { sampleOn = false; save('meals.sample', false); render(); } }, 'Hide')]));
@@ -49,7 +50,7 @@ export default {
         var d = addDays(start, i), r = s && s.r && look(s.r), body;
         if (s && s.r && !r) body = [h('div', { class: 'e muted' }, '❔'), h('div', { class: 'muted' }, 'Recipe removed')];
         else if (r) body = [h('div', { class: 'e' }, r.emoji), h('div', null, r.title)];
-        else if (s && s.n) body = [h('div', { class: 'e' }, '🍴'), h('div', null, s.n)];
+        else if (s && s.n) body = [h('div', { class: 'e', html: ki('utensils', 36) }), h('div', null, s.n)];
         else body = [h('div', { class: 'e muted' }, '＋'), h('div', { class: 'muted' }, 'Tap to plan')];
         return h('div', { class: 'glass mday' + (sameDay(d, now) ? ' today' : '') }, [h('div', { class: 'dn' }, DAYS[i]), h('div', { class: 'num' }, d.getDate()), h('div', { class: 'mmeal', onclick: function () { if (DEMO && s && s.sample) preview = i; else picker = i; render(); } }, body),
           r ? h('button', { class: 'btn', style: 'margin:10px 0 0;font-size:14px', onclick: function () { location.hash = '#app/recipes/cook/' + r.id + '/0'; } }, 'Cook') : null]);

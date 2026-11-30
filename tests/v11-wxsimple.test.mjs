@@ -42,7 +42,7 @@ const html = homeWx(bare, oct18);
 // 11/9 (Alex): the home header weather is the icon + current temp only; details live in the Weather view
 assert.match(html, /84°/);
 assert.match(html, /class="ic/);
-assert.doesNotMatch(html, /Partly cloudy|H 86|L 70|Sunset|class="hrs"|New York|wind|humidity/i);
+assert.doesNotMatch(html, /Partly cloudy|H 86|L 70|Sunset|class="hrs"|Fort Myers|wind|humidity/i);
 assert.equal(homeWx(null, oct18).includes('--°'), true);
 assert.doesNotMatch(homeWx(null, oct18), /No forecast yet/);
 
@@ -54,7 +54,7 @@ const card = weatherCard(bare, oct18);
 assert.match(card, /^<div class="wsky wx-sun">/, 'partly cloudy day: blue sky');
 assert.match(card, /<svg class="ki wxa" data-ki="cloud-sun"/, 'inline Kubai art');
 assert.match(card, /<div class="wxtemp">84°<\/div>/, 'one big temperature');
-assert.doesNotMatch(card, /Partly cloudy|Clear|Cloudy|class="hrs"|wxe|wxpop/i, 'no sky words, no hours, no emoji, no rain hint under 30%');
+assert.doesNotMatch(card, /Partly cloudy|Clear|Cloudy|class="hrs"|Fort Myers|wxe|wxpop/i, 'no sky words, no hours, no emoji, no rain hint under 30%');
 // 11/10 11:19 AM (Alex): one small row, today's H / L and sunset; a missing field is left out, no row when nothing is known
 assert.match(card, /<div class="wxrow"><span>H 86° · L 70°<\/span><span><svg[^>]*>[\s\S]*?<\/svg>\d{1,2}:\d{2} [AP]M<\/span><\/div>/, 'H/L + sunset row');
 assert.match(weatherCard(nightWx, day), /<span><svg[^>]*>[\s\S]*?<\/svg>6:48 PM<\/span>/, 'feed sunset wins');
@@ -68,7 +68,7 @@ assert.match(weatherCard({ ...bare, place: 'Estero <b>, FL' }, oct18), /<div cla
 assert.equal(parseToday({ ...fx, weather: { ...fx.weather, place: 'Estero, FL' } }).weather.place, 'Estero, FL');
 assert.equal(feed.weather.place, '', 'no place in the feed: empty');
 const pcss = readFileSync(new URL('../src/v10/pastel.css', import.meta.url), 'utf8');
-assert.match(pcss, /\.wxloc\{[^}]*text-overflow:ellipsis/); assert.match(pcss, /layout-b #stage \.wxsq \.ltag ~ \.wxloc\{display:none\}/);
+assert.match(pcss, /\.wxloc\{[^}]*text-overflow:ellipsis/); assert.doesNotMatch(pcss, /\.ltag ~ \.wxloc\{display:none\}/, 'layout B keeps the place visible under the lightning badge');
 assert.match(weatherCard(nightWx, after), /^<div class="wsky wx-night"><svg class="wxstars"/, 'night: deep blue with stars');
 assert.ok(weatherCard(partly, after).includes('data-ki="cloud-moon"') && !weatherCard(partly, after).includes('data-ki="sun"') && !weatherCard(partly, after).includes('data-ki="cloud-sun"'), 'cloud-moon, no sun, at night');
 assert.ok(weatherCard(nightWx, day).includes('data-ki="sun"'), 'sun by day');

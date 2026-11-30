@@ -2,19 +2,19 @@
 // the first paint so the cold start only parses page 1. ES5-style source, Chrome 106 target build. Shared helpers + state: ui.js.
 import config from '../config.js';
 import { DEMO } from '../lib/demo.js';
-import { get as fsGet, chimeVolume } from '../lib/frame-settings.js';
-import { manualLevel } from '../lib/ambient.js';
+import { get as fsGet } from '../lib/frame-settings.js';
+import * as PH from '../lib/photo.js';
+import { manualLevel, autoDimOn } from '../lib/ambient.js';
 import { getPref } from '../lib/theme.js';
 import { getWifi } from '../lib/wifi.js';
 import { who, WHO, chipTime, byDay, compass, nearest, esc, ymd, MONTHS } from './model.js';
 import { health, oldData, countdownList } from './feed.js';
 import { nextHoliday } from '../lib/holidays.js';
 import { getAll } from '../lib/countdowns.js';
-import { S, DAYS, DAYL, ic, tog, isl, segc, LEGEND, addDays, day0, hm, mdy, maxp, events, wxData, oldPill, dkey, chip, spItems, fitChips, FIT, titleHtml, monthGrid, calNote, wxIc, wxNight, wxText, place, holidays, wxSunrise, wxSunset, hoursToday, wxArt, wxScene, STARS, layout } from './ui.js';
+import { S, DAYS, DAYL, ic, tog, isl, segc, LEGEND, addDays, day0, hm, mdy, maxp, events, wxData, oldPill, dkey, chip, spItems, fitChips, FIT, titleHtml, monthGrid, calNote, wxIc, wxNight, wxText, place, holidays, wxSunrise, wxSunset, hoursToday, wxArt, wxScene, STARS, layout, dailyOf } from './ui.js';
 import { barTheme } from './season.js';
 import { spanRow } from './span.js';
 import { inSeason, snowPref } from './snow.js';
-import * as I from './icons.js';
 import { ki } from './kubai.js';
 import * as FX from './fixture.js';
 
@@ -51,12 +51,11 @@ function healthRows(now) {
   return health(f, wifiNow().connected, DEMO && f ? f.now : now, o);
 } // shortcut: the demo fixture is always "just fetched"
 export function healthKey(now) { return healthRows(now).join('|'); }
-function dimLabel() { return config.ambient && config.ambient.autoBrightness === false ? 'Off' : 'On'; } // M9: read-only text, not a fake toggle
 // Full list. The heading and the rows are filled with textContent after this shell is in the DOM (no item text in the markup).
 export function groceryMaxShell() {
   return '<div class="maxp"><div class="mxh"><div class="bbk" data-act="back" role="button" aria-label="Exit"><span class="bbtn">Exit</span></div><h1 class="mxt">Groceries</h1></div><div class="mxb"><div class="groc full" data-groc="full"></div></div></div>';
 }
-var CAM = '<svg viewBox="0 0 24 24" width="30" height="30"><rect x="2" y="7" width="14" height="10" rx="2" fill="#fff"/><path d="M17 10l5-3v10l-5-3z" fill="#fff"/></svg>';
+var CAM = ki('camera', 30, 'doorcam');
 // "Updated h:mm"; gray (class old) once the picture is over 60 s old or the camera is down
 export function doorCap(d, now) { // err first: camera down with no frame yet (at:0) is 'No live image', not 'Connecting…' forever
   if (!d || (!d.at && !d.err)) return 'Connecting…';
@@ -183,18 +182,18 @@ export function maxWeather(now) {
   var w = wxData(), k = dkey(now);
   if (!w) return maxp('Weather', '<div class="wxv0">' + ic(ki('sun', 64), '#fff4cc', 64) + '<p>No forecast yet</p><p class="sm">It shows here once the frame has loaded the weather for ' + place() + '.</p></div>', seg);
   var old = S.feed && w === S.feed.weather ? oldData(S.feed, 'weather', now) : 0;
-  var t = w.daily.filter(function (x) { return x.date === k; })[0], days = w.daily.filter(function (x) { return x.date >= k; }).slice(0, 7).map(function (x) {
+  var t = dailyOf(w, now), days = w.daily.filter(function (x) { return x.date >= k; }).slice(0, 7).map(function (x) {
     var p = x.date.split('-'), d = new Date(+p[0], p[1] - 1, +p[2]);
     return '<div class="wxd' + (x.date === k ? ' today' : '') + '"><div class="wvd"><span>' + (x.date === k ? 'Today' : DAYS[d.getDay()]) + '</span></div>' + wxArt(x.code, false, 56) + '<div class="wxh">' + Math.round(x.hi) + '°</div><div class="wxl">' + Math.round(x.lo) + '°</div><div class="wxp">' + (x.pop ? Math.round(x.pop) + '% rain' : '&nbsp;') + '</div></div>';
-  }).join(''), stale = '';
-  if (!days && w.daily.length) { // feed is old: every daily entry predates today, so show the last up to 7 days it has and say when they stopped
+  }).join(''), stale = '', staleDays = !days && w.daily.length;
+  if (staleDays) { // feed is old: every daily entry predates today, so show the last up to 7 days it has and say through when
     var tail = w.daily.slice(-7);
     days = tail.map(function (x) {
       var p = x.date.split('-'), d = new Date(+p[0], p[1] - 1, +p[2]);
-      return '<div class="wxd"><div class="wvd"><span>' + DAYS[d.getDay()] + '</span></div>' + wxArt(x.code, false, 56) + '<div class="wxh">' + Math.round(x.hi) + '°</div><div class="wxl">' + Math.round(x.lo) + '°</div><div class="wxp">' + (x.pop ? Math.round(x.pop) + '% rain' : '&nbsp;') + '</div></div>';
+      return '<div class="wxd stale"><div class="wvd"><span>' + DAYS[d.getDay()] + '</span></div>' + wxArt(x.code, false, 56) + '<div class="wxh">' + Math.round(x.hi) + '°</div><div class="wxl">' + Math.round(x.lo) + '°</div><div class="wxp">' + (x.pop ? Math.round(x.pop) + '% rain' : '&nbsp;') + '</div></div>';
     }).join('');
     var lp = tail[tail.length - 1].date.split('-'), ld = new Date(+lp[0], lp[1] - 1, +lp[2]);
-    var nx = new Date(ld.getFullYear(), ld.getMonth(), ld.getDate() + 1); stale = '<div class="wxna">Forecast not available since ' + MONTHS[nx.getMonth()].slice(0, 3) + ' ' + nx.getDate() + '</div>';
+    stale = '<div class="wxna">Last forecast through ' + MONTHS[ld.getMonth()].slice(0, 3) + ' ' + ld.getDate() + '</div>';
   }
   // 11/9: the home weather card opens this; now + sunrise/sunset, today's hours, the 7 days (the old strip's data). Radar tab unchanged.
   var sc = wxScene(w, now), rise = wxSunrise(w, now), set = wxSunset(w, now), hrs = hoursToday(w, now).map(function (x) {
@@ -213,44 +212,55 @@ export function maxCountdowns(now) {
   var t0 = day0(now), hs = [], h = nextHoliday(now);
   while (h && hs.length < 4) { hs.push(h); h = nextHoliday(addDays(new Date(h.date.y, h.date.m - 1, h.date.d), 1)); }
   var cs = countdownList(S.feed && S.feed.countdowns, getAll(now), now).slice(0, 8);
-  var cards = cs.map(function (c) { return cdCard(c.title, addDays(t0, c.days), c.days, c.image, ic(I.HEART, '#ff2d55', 56)); }).join('');
+  var cards = cs.map(function (c) { return cdCard(c.title, addDays(t0, c.days), c.days, c.image, ic(ki('heart', 56), '#ff2d55', 56)); }).join('');
   var hol = hs.map(function (x) { var d = new Date(x.date.y, x.date.m - 1, x.date.d); return cdCard(x.name, d, Math.round((d - t0) / 864e5), x.image, ''); }).join(''); // days from today, not from the chained lookup
   return maxp('Countdowns', '<div class="cdv"><div class="cdg">Countdowns</div>' + (cards ? '<div class="cdgrid">' + cards + '</div>' : '<div class="cdnone">No countdowns yet · add one in Frame Home</div>') +
     '<div class="cdg">Holidays</div><div class="cdgrid">' + hol + '</div></div>');
 }
-// Settings (rehaul, Alex 11/9): six groups in a rail, one group's rows at a time (no scrolling, nothing cut off); every group is in
-// the markup and the rail only switches which one shows (dash.js 'stab'). Rows are 64px, values on the right, minimal words.
-var STABS = [['display', 'Display'], ['photos', 'Photos'], ['calendar', 'Calendar'], ['weather', 'Weather'], ['cameras', 'Cameras'], ['network', 'Network']];
+// Settings: two groups in the header (Look | Status). Rows stay above the dock.
+function t12(x) { var h = +x.slice(0, 2), m = x.slice(3); return (h % 12 || 12) + (m === '00' ? '' : ':' + m) + ' ' + (h < 12 ? 'AM' : 'PM'); }
+function tick() { return '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" class="wifitk"><path d="M2.5 8.5l3.5 3.5 7.5-8" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>'; }
+function feedWhen(t, now) {
+  if (!t) return '';
+  var d = new Date(t), c = now;
+  if (d.toDateString() === c.toDateString()) return 'Today, ' + ((d.getHours() % 12) || 12) + ':' + ('0' + d.getMinutes()).slice(-2) + (d.getHours() < 12 ? ' AM' : ' PM');
+  return MONTHS[d.getMonth()].slice(0, 3) + ' ' + d.getDate();
+}
 export function maxSettings(now) {
   function row(l, v, act) { return '<div class="row"' + (act ? ' data-act="' + act + '" role="button"' : '') + '>' + l + '<span class="v">' + (v || '') + '</span>' + (act ? '<span class="ch">&#8250;</span>' : '') + '</div>'; }
   function sl(l, v, p, key, lo, hi) { return '<div class="row slrow">' + l + '<span class="v">' + v + '</span><div class="slw"><span class="lo">' + lo + '</span>' + isl(p, key) + '<span class="hi">' + hi + '</span></div></div>'; }
-  var s = fsGet(), a = s.alerts || {}, w = wifiNow(), b = boostPct(), vol = Math.round(chimeVolume() * 100), q = s.quiet, pref = getPref(), hs = {};
-  function t12(x) { var h = +x.slice(0, 2), m = x.slice(3); return (h % 12 || 12) + (m === '00' ? '' : ':' + m) + ' ' + (h < 12 ? 'AM' : 'PM'); }
+  var s = fsGet(), a = s.alerts || {}, w = wifiNow(), b = boostPct(), pref = getPref(), hs = {}, tab = S.setTab === 'status' ? 'status' : 'look';
   healthRows(now).forEach(function (r) { hs[r[0]] = '<span class="hst' + (r[2] ? ' bad' : '') + '"><span class="hdot' + (r[2] ? ' warn' : '') + '"><i></i></span>' + esc(r[1]) + '</span>'; });
-  var ltOn = !!(config.lightning && config.lightning.apiUrl), man = manualLevel(), tab = S.setTab || 'display';
-  var g = {
-    display: row('Theme', segc(['Auto', 'Light', 'Dark'], pref.charAt(0).toUpperCase() + pref.slice(1), 'theme')) +
-      row('Layout', segc(['Wide calendar (A)', 'Calendar + side tiles (B)'], layout() === 'b' ? 'Calendar + side tiles (B)' : 'Wide calendar (A)', 'layout')) +
-      (inSeason(now) ? '<div class="row" data-act="snow" role="switch" aria-checked="' + snowPref() + '">Snow<span class="v">' + tog(snowPref()) + '</span></div>' : '') + // through Dec 31
-      sl('Brightness', Math.round(man * 100) + '%', Math.round((man - 0.3) / 0.7 * 100), 'bright', 'Dim', 'Bright') +
-      row('Auto-dim', dimLabel() + (b && dimLabel() === 'On' ? ' · +' + b + '%' : '')),
-    photos: row('Photos', 'Photo of the day'),
-    calendar: row('Status', hs.Calendar),
-    weather: row('Location', esc(config.weather.place || '')) + row('Status', hs.Weather) +
-      row('Lightning alert', ltOn ? 'On' : 'Off') + (ltOn ? row('Alert radius', (a.lightningMi || config.lightning.thresholdMiles || 10) + ' mi') : ''),
-    cameras: row('Sounds', 'Muted · keyboard clicks only') +
-      row('Quiet hours', q ? t12(q.start) + ' – ' + t12(q.end) : 'Off') + row('Frame Home', hs['Frame Home']),
-    network: row('Wi-Fi', w.connected ? I.CHECK + esc(w.ssid || 'Connected') : '<span class="off">Not connected</span>', 'wifi') +
-      row('Restart dashboard', '', 'reload') + row('Version', 'v11 · ' + (typeof __BUILD__ !== 'undefined' ? __BUILD__ : 'dev'))
-  };
-  var rail = STABS.map(function (t) { return '<span class="stb' + (t[0] === tab ? ' on' : '') + '" data-act="stab:' + t[0] + '" role="tab">' + t[1] + '</span>'; }).join('');
-  var panes = STABS.map(function (t) { return '<div class="spn' + (t[0] === tab ? ' on' : '') + '" data-tab="' + t[0] + '"><h2 class="sph">' + t[1] + '</h2><div class="grp">' + g[t[0]] + '</div></div>'; }).join('');
-  return maxp('Settings', '<div class="stg"><div class="srail" role="tablist">' + rail + '</div><div class="spns">' + panes + '</div></div>');
+  var ltOn = !!(config.lightning && config.lightning.apiUrl), man = manualLevel(), slp = config.sleep || {};
+  var ad = autoDimOn();
+  var look = row('Theme', segc(['Auto', 'Light', 'Dark'], pref.charAt(0).toUpperCase() + pref.slice(1), 'theme')) +
+    '<div class="row has-sub">Layout<span class="v">' + segc(['Wide', 'Split'], layout() === 'b' ? 'Split' : 'Wide', 'layout') + '</span><span class="sub">Wide = full calendar. Split = calendar plus side tiles.</span></div>' +
+    sl('Brightness', Math.round(man * 100) + '%', Math.round((man - 0.3) / 0.7 * 100), 'bright', 'Dim', 'Bright') +
+    '<div class="row" data-act="autodim" role="switch" aria-checked="' + ad + '">Auto-dim<span class="v">' + (b ? '<span class="boost">+' + b + '%</span>' : '') + tog(ad) + '</span></div>' +
+    (inSeason(now) ? '<div class="row" data-act="snow" role="switch" aria-checked="' + snowPref() + '">Snow<span class="v">' + tog(snowPref()) + '</span></div>' : '') +
+    row('Screen off', (slp.start && slp.end) ? t12(slp.start) + ' – ' + t12(slp.end) : '') +
+    row('Night dim', 'After sunset');
+  var n = PH.widgetList().length, name = s.albumName, sub = name ? esc(name) + ' · ' + n + (n === 1 ? ' photo' : ' photos') : (n ? 'Shared album · ' + n + (n === 1 ? ' photo' : ' photos') : 'No photos yet');
+  var fh = hs['Frame Home'] || '', when = S.feed && S.feed.now ? feedWhen(S.feed.now, now) : '';
+  if (when && fh && fh.indexOf(when) < 0) fh += '<span class="fhwhen"> · ' + when + '</span>';
+  var lt = 'Lightning', ltv = ltOn ? ('On · ' + (a.lightningMi || (config.lightning && config.lightning.thresholdMiles) || 10) + ' mi') : 'Off';
+  var status = '<div class="row has-sub" data-act="photo" role="switch" aria-checked="' + PH.isEnabled() + '">Photo of the day<span class="v">' + tog(PH.isEnabled()) + '</span><span class="sub">' + sub + '</span></div>' +
+    row('Sounds', 'Muted · keyboard clicks only') +
+    row('Wi-Fi', w.connected ? tick() + esc(w.ssid || 'Connected') : '<span class="off">Not connected</span>', 'wifi') +
+    row('Frame Home', fh) +
+    row('Calendar', hs.Calendar) +
+    row('Weather', (place() ? place() + ' · ' : '') + (hs.Weather || '')) +
+    row(lt, ltv) +
+    row('Restart dashboard', '', 'reload') +
+    '<div class="stver">v11 · ' + (typeof __BUILD__ !== 'undefined' ? __BUILD__ : 'dev') + '</div>';
+  var panes = '<div class="spn' + (tab === 'look' ? ' on' : '') + '" data-tab="look"><div class="grp look">' + look + '</div></div>' +
+    '<div class="spn' + (tab === 'status' ? ' on' : '') + '" data-tab="status"><div class="grp status">' + status + '</div></div>';
+  return maxp('Settings', '<div class="stg">' + panes + '</div>', segc(['Look', 'Status'], tab === 'status' ? 'Status' : 'Look', 'stab'));
 }
 // front door, big: a fresh snapshot every 3 s while open (dash.js); "Tap to go live" swaps in the MJPEG stream for 60 s
 export function maxDoor(now) {
   var d = S.door;
   if (!d) return maxp('Front door', '<div class="dmax"><div class="door0 big">' + ic(CAM, '#8e8e93', 72) + '<b>No camera yet</b></div></div>');
   return maxp('Front door', '<div class="dmax"><div class="dmimg"' + (d.ha ? ' data-act="live" role="button" aria-label="Go live"' : '') + '>' + (d.url ? '<img id="doormax" src="' + d.url + '" alt="Front door camera">' : '') + '</div>' +
-    '<div class="dmbar"><span id="doormcap">' + doorCap(d, now) + '</span>' + (d.live ? '<span class="dlive" data-act="live" id="dlive">&#9654; Tap to go live</span>' : '') + '</div></div>'); // live:false -> no button
+    '<div class="dmbar"><span id="doormcap">' + doorCap(d, now) + '</span>' + (d.live ? '<span class="dlive" data-act="live" id="dlive">' + ki('play', 16, 'liveic') + ' Tap to go live</span>' : '') + '</div></div>'); // live:false -> no button
 }

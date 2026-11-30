@@ -65,7 +65,7 @@ body #stage .chip.loc{outline-color:currentColor}
 .hy #stage .wxrow{position:absolute;left:16px;right:10px;bottom:12px;display:flex;flex-wrap:nowrap;gap:12px;font-size:16px;font-weight:600;line-height:20px;color:var(--sub);white-space:nowrap;overflow:hidden}
 .hy #stage .wxrow span{display:inline-flex;align-items:center;gap:4px}.hy #stage .wxrow .wxpop{position:static}
 .hy #stage .wxloc{position:absolute;left:17px;bottom:116px;max-width:calc(100% - 112px);font-size:14px;font-weight:600;line-height:18px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hy.layout-b #stage .wxsq .wxloc{left:15px;bottom:89px;max-width:calc(100% - 100px);font-size:13px;line-height:16px}.hy.layout-b #stage .wxsq .ltag ~ .wxloc{display:none}
+.hy.layout-b #stage .wxsq .wxloc{left:15px;bottom:89px;max-width:calc(100% - 100px);font-size:13px;line-height:16px}
 .hy #stage .wxtemp,.hy #stage .wxpop{color:var(--ink);text-shadow:none}
 .hy #stage .wxtop.wsky,.hy #stage .wxtop.wsky .wxbig,.hy #stage .wxtop.wsky .wxs,.hy #stage .wxtop.wsky .wskyun b{color:var(--ink);text-shadow:none}
 .hy #stage .wxtop.wsky .wskyun span{color:var(--sub)}.hy #stage .wxtop.wsky .wskyun div{background:rgba(255,255,255,.4)}
@@ -84,7 +84,7 @@ body #stage .chip.loc{outline-color:currentColor}
 .hy #stage .dkb{color:var(--ink)}
 .hy #stage .dkb.on{background:var(--acct);color:var(--onacct)}
 .hy #stage .dkc{border-right-color:var(--line)}
-.hy #stage .dkg{color:var(--sub)}
+.hy #stage .dkg{color:var(--sub)}.hy #stage .dkg.on{background:var(--acct);color:var(--onacct)}
 /* max views (calendar, weather, countdowns, settings, apps): a flat sheet, tone-step header, tinted Home button */
 .hy #stage .maxp,.hy.dark #stage .maxp{background:var(--pt);border:0;color:var(--ink)}
 .hy #stage .mxh,.hy.dark #stage .mxh{background:var(--pc2);border-bottom:0;box-shadow:none}
@@ -106,7 +106,6 @@ body #stage .chip.loc{outline-color:currentColor}
 .hy #stage .wc.today .wcd,.hy #stage .wc.today .wct,.hy #stage .wc.today .more{color:var(--onacct)}
 .hy #stage .map,.hy.dark #stage .map{border:0;box-shadow:none}
 /* Settings: the rail as tone steps, the open group as a tint; switches and sliders in the accent */
-.hy #stage .stb{background:var(--pc);color:var(--ink)}
 .hy #stage .stb.on{background:var(--acct);color:var(--onacct)}
 .hy #stage .tog,.hy #stage .cb.done,.hy.dark #stage .cb.done{border:0;background:var(--acc);box-shadow:none}
 .hy #stage .tog b{color:var(--onacc);text-shadow:none}
@@ -183,7 +182,7 @@ body.hy .legacy .stab.on{background:var(--acc);border-color:var(--acc)}
 .hy #stage .calhd.th .cvt,.hy.dark #stage .calhd.th .cvt{background:var(--thp);margin-left:0}
 .hy #stage .calhd.th .cvt span.on,.hy.dark #stage .calhd.th .cvt span.on{background:var(--tho);color:var(--hdink)}
 .hy #stage .calhd.th .nb{background:var(--thp);color:var(--hdink);text-shadow:none}
-.hy #stage .calhd .tha{flex:1 1 0;min-width:0;align-self:stretch;margin:0 8px -6px;color:var(--hdsub);pointer-events:none}
+.hy #stage .calhd{overflow:hidden}.hy #stage .calhd .tha{flex:1 1 0;min-width:0;align-self:stretch;margin:0 8px -6px;color:var(--hdsub);pointer-events:none}
 .hy #stage .calhd .tha svg{display:block;width:100%;height:100%}
 .hy #stage .calhd.th .mnav{margin-left:0}
 .hy #stage .calhd .thq{flex:none;margin-left:14px;font:400 17px/1 NoteHand,FrameSans;color:var(--hdsub);white-space:nowrap;position:relative;z-index:3}
@@ -197,7 +196,7 @@ body.hy .legacy .stab.on{background:var(--acc);border-color:var(--acc)}
 .hy #stage .cdeco.r{transform:rotate(-14deg)}
 .hy #stage .bigcal .cdeco{width:34px;height:34px;right:8px;bottom:8px}
 .hy.dark #stage .cdeco{opacity:.55}
-.hy.layout-b #stage .tile.cal.cwk .tha .sg{display:none} /* B week bar: too narrow for the signs, the middle of the scene stays */
+.hy.layout-b #stage .tile.cal .tha .sg,.hy.layout-b #stage .tile.cal.cwk .tha .sg{display:none} /* B week bar: too narrow for the signs, the middle of the scene stays */
 .hy #stage .bigcal .calhd .thq{display:none} /* the full calendar bar: year + nav buttons leave room for the scene, not the quote too */
 
 /* week view: centered day numbers, unclipped today badge (same ink as the month marker) */
@@ -225,7 +224,7 @@ body.hy #doorpop .dpz{color:#fff}
    string (.dtha) runs along the top 12px, behind the buttons and above every icon and label. */
 .hy.light #stage .tile.dk.dth{--pt:var(--l-dbg);--ink:var(--l-dink);--sub:var(--l-dsub);--line:var(--l-dline);--acct:var(--l-don);--onacct:var(--l-donink);--dring:var(--l-dring)}
 .hy.dark #stage .tile.dk.dth{--pt:var(--d-dbg);--ink:var(--d-dink);--sub:var(--d-dsub);--line:var(--d-dline);--acct:var(--d-don);--onacct:var(--d-donink);--dring:var(--d-dring)}
-.hy #stage .tile.dk.dth .dkb.on{box-shadow:inset 0 0 0 2px var(--dring)}
+.hy #stage .tile.dk.dth .dkb.on,.hy #stage .tile.dk.dth .dkg.on{box-shadow:inset 0 0 0 2px var(--dring)}
 .hy #stage .tile.dk .dtha{position:absolute;left:0;right:0;top:0;height:12px;overflow:hidden;border-radius:var(--r) var(--r) 0 0;color:var(--sub);pointer-events:none;z-index:0}
 .hy #stage .tile.dk .dtha svg{display:block;width:100%;height:12px}
 .hy #stage .tile.dk.dth .dkc,.hy #stage .tile.dk.dth .dka,.hy #stage .tile.dk.dth .dkg{position:relative;z-index:1}
@@ -245,3 +244,7 @@ body.hy #doorpop .dph{background:none;box-shadow:none;color:var(--ink)}
 body.hy #doorpop .dph b,body.hy #doorpop .dpt,body.hy #doorpop .dpm{background:rgba(255,247,242,.92);color:var(--ink)}
 body.hy #doorpop .dpt{color:var(--hdsub)}
 body.hy #doorpop .dpx:focus-visible{outline-color:var(--ink)}
+
+.hy #stage .wxv .wxtop .oldd{position:static;display:inline-block;margin-left:8px;vertical-align:middle}
+.hy #stage .wxd.stale{opacity:.72}
+.hy #stage .dkg.on svg{color:var(--onacct)}

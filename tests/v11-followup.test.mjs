@@ -50,11 +50,15 @@ test('camera pop-ups: a placeholder, never a broken image', () => {
   assert.match(src('src/v10/live.js'), /e\.nokey = true/, 'no key is told apart from Frame Home down');
 });
 
-test('settings: six groups, one at a time, 56px+ targets; sounds stay muted', async () => {
+test('settings: Look and Status, 48px+ targets; sounds stay muted', async () => {
   const more = src('src/v10/more.js'), css = src('src/v10/v10.css'), dash = src('src/v10/dash.js'), fs = src('src/lib/frame-settings.js');
-  assert.match(more, /STABS = \[\['display', 'Display'\], \['photos', 'Photos'\], \['calendar', 'Calendar'\], \['weather', 'Weather'\], \['cameras', 'Cameras'\], \['network', 'Network'\]\]/);
-  assert.match(css, /\.stb\{display:flex;align-items:center;height:60px;/); assert.match(css, /\.stg \.grp \.row\{min-height:64px;/); assert.match(css, /\.stg \.seg6 span\{min-width:72px;height:48px;/);
-  assert.match(dash, /if \(p\[0\] === 'stab'\) \{ S\.setTab = p\[1\];/, 'the rail switches the group in place');
+  assert.match(more, /segc\(\['Look', 'Status'\]/);
+  assert.match(more, /Wide = full calendar\. Split = calendar plus side tiles\./);
+  assert.match(css, /\.stg \.grp\.look \.row\{min-height:56px;/);
+  assert.match(css, /\.stg \.grp\.status \.row\{min-height:48px;/);
+  assert.match(css, /\.stg \.seg6 span\{min-width:72px;height:48px;/);
+  assert.match(dash, /if \(p\[0\] === 'stab'\) \{ S\.setTab = p\[1\] === 'status' \? 'status' : 'look'; renderMax\(clockNow\(\)\);/, 'Look | Status switches in place');
+  assert.match(dash, /setLayout\(p\[1\] === 'split' \? 'b' : 'a'\)/);
   assert.match(more, /Muted · keyboard clicks only/);
   assert.ok(!/'chime', '0', '100'\)/.test(more), 'Chime volume slider is gone');
   assert.match(dash, /else if \(key === 'chime'\) \{ setChimeVolume\(p\); \}/);

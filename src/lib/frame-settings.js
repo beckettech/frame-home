@@ -26,6 +26,8 @@ export function parseSettings(j) {
   if (int(p.idleMin, 1, 120) !== undefined) o.idleMin = p.idleMin;
   if (p.mode === 'hourly' || p.mode === 'slideshow') o.mode = p.mode;
   if (int(p.dim, 0, 60) !== undefined) o.ssDim = p.dim / 100; // percent; applied once per rev, like theme
+  var an = typeof p.albumName === 'string' ? p.albumName.trim() : '';
+  if (an && an.length <= 40 && !/[:\/.]/.test(an) && !/[\x00-\x1f]/.test(an)) o.albumName = an; // no URL-like names (:, /, .)
   return o;
 }
 // Pure: quiet hours (may wrap midnight) mute only the chime; banners still show.

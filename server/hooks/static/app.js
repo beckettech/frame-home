@@ -37,10 +37,10 @@ function renderStatus(s) {
   if (f.seen) bits.push('Seen ' + ago(f.seen));
   if (f.v) bits.push('v' + f.v);
   if (f.up) bits.push(uptime(f.up));
-  if (s.hub.configured) bits.push(s.hub.ok ? 'adb ' + s.hub.adb : 'hub unreachable');
+  if (s.hub.configured) bits.push(s.hub.ok ? (s.hub.adb || 'hub connected') : 'hub unreachable');
   $('status-meta').textContent = bits.filter(Boolean).join(' \u00b7 ');
   var p = s.photos, pm = [];
-  pm.push((p.p || 0) + ' photos, ' + (p.ss || 0) + ' wide ones for the frame');
+  pm.push((p.p || 0) + ' shown on the frame');
   if (p.lastOk) pm.push('checked ' + ago(p.lastOk));
   if (p.lastError) pm.push('last check failed: ' + albumWords(p.lastError));
   $('photos-meta').textContent = pm.join(' \u00b7 '); albumMeta(s); locMeta(s.setup.location);

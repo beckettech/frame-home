@@ -33,6 +33,8 @@ export var NIGHT_DWELL = 600000; // 10 min before night ink turns on or off
 export var MANUAL_MIN = 0.3;
 export function manualLevel() { var m = +store('bright.manual', 1); return m >= MANUAL_MIN && m <= 1 ? m : 1; }
 export function setManualLevel(m) { m = Math.max(MANUAL_MIN, Math.min(1, Math.round(m * 100) / 100)); save('bright.manual', m); apply(); return m; }
+export function autoDimOn() { var v = store('bright.auto', null); return v === null ? config.ambient.autoBrightness !== false : v !== false; }
+export function setAutoDim(on) { save('bright.auto', !!on); apply(); }
 export function capDim(op, nightOk, manual) { var floor = 1 - (manual == null ? 1 : manual), cap = floor + 0.15 * (1 - floor); return nightOk || op <= cap ? op : cap; }
 // Night overlay. A black scrim past ~0.34 cannot hold 4.5:1 on the date and the chips,
 // so the dimmer manual (0.3) stops at NIGHT_OP_MAX and full manual (1) stays lighter.
@@ -91,7 +93,7 @@ export function apply() {
     if (S.init) S.dark = hysteresis(S, S.smooth, now, c);
   } else S.dark = false;
   setAmbientDark(c.autoNight ? S.dark : null); // theme.js Auto follows sunset only; this still re-applies the theme each sample
-  var auto = c.autoBrightness ? Math.min(1, levelFor(S.smooth, c) * (1 + boost() / 100)) : 1, man = manualLevel(); // Frame Home boost lifts auto only
+  var auto = autoDimOn() ? Math.min(1, levelFor(S.smooth, c) * (1 + boost() / 100)) : 1, man = manualLevel(); // Frame Home boost lifts auto only; bright.auto can override the config flag
   S.level = man * auto;
   var nightOk = scheduleDark(clockNow()), op = dimFor(man, auto, S.dark ? c.darkLevelFactor : 1, nightOk); A.style.opacity = op.toFixed(3); A.style.display = op < 0.01 ? 'none' : '';
   S.night = nightGate(S, op, now, nightOk);
