@@ -345,7 +345,7 @@ class Server(Srv):
 
 
 class QAFixes(unittest.TestCase):
-    """iHome Tester findings on a77ba0a, one test each."""
+    """Regression checks from a review pass, one test each."""
     def setUp(self): reset_photos()
 
     def test_1_zero_usable_keeps_last_good_set(self):

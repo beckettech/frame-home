@@ -20,3 +20,6 @@ __pycache__/
 *.pyc
 .vscode/
 .idea/
+
+# Local hook copies, if you keep any beside the repo
+.githooks/

@@ -2,7 +2,7 @@
    not scoped by the build: every rule names .hy itself. Flat colour and tone steps instead of gloss, gradients and borders;
    shadows only on what floats (notes, banners, pop-ups). Selection = a pastel tint with dark ink (--acct / --onacct); the one
    strong mark (today, primary buttons, switches) = --acc with --onacc. Person chips: Alex sky, Sam blush, both lilac.
-   Contrast pairs are checked in plans/frame-usability/pastel-wide/NOTES.md. WebView 106: flat paint, no filters. */
+   WebView 106: flat paint, no filters. */
 body.hy.light{--pg:#f3edf4;--pt:#fffcfe;--pc:#f6eff6;--pc2:#ece3ee;--ink:#2e2938;--sub:#5f5769;--line:rgba(46,41,56,.10);
  --acc:#a8476b;--onacc:#fff;--acct:#f8d6e1;--onacct:#5c1a37;--hd:#f8dbe5;--hdink:#4a1f33;--hdsub:#6e3a52;
  --bbg:#cfe2f8;--bfg:#1b3a61;--ebg:#f9d3df;--efg:#6b1b3d;--bebg:#e2d7f6;--befg:#402672;--nbg:#e6e2ea;--nfg:#38333f;

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Frame Home">
+  <title>Frame Home</title>
+  <!--
+    Original mark: a tabletop photo frame with a warm evening sky
+    and a simple house. Colours from the dashboard pastel theme.
+    Not derived from any third-party icon set.
+  -->
+  <rect width="512" height="512" rx="112" fill="#F3EDF4"/>
+  <!-- bezel -->
+  <rect x="80" y="80" width="352" height="352" rx="40" fill="#2E2938"/>
+  <!-- paper mat -->
+  <rect x="108" y="108" width="296" height="296" rx="22" fill="#FFFCFE"/>
+  <defs>
+    <linearGradient id="fh-sky" x1="128" y1="128" x2="128" y2="384" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#C4DEF7"/>
+      <stop offset=".42" stop-color="#FDE6CF"/>
+      <stop offset="1" stop-color="#F8CDC6"/>
+    </linearGradient>
+    <clipPath id="fh-photo">
+      <rect x="128" y="128" width="256" height="256" rx="14"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#fh-photo)">
+    <rect x="128" y="128" width="256" height="256" fill="url(#fh-sky)"/>
+    <!-- sun -->
+    <circle cx="312" cy="200" r="32" fill="#F7E4B4"/>
+    <!-- ground -->
+    <path d="M128 332c36-22 78-34 128-34s92 12 128 34v52H128z" fill="#6A4BB0" fill-opacity=".28"/>
+    <path d="M128 352c40-16 80-24 128-24s88 8 128 24v32H128z" fill="#3A2B3C" fill-opacity=".18"/>
+    <!-- house, flat original geometry -->
+    <path d="M186 250L256 192L326 250V348H186Z" fill="#2E2938"/>
+    <path d="M200 250H312V348H200Z" fill="#2E2938"/>
+    <!-- door -->
+    <rect x="236" y="292" width="40" height="56" rx="4" fill="#A8476B"/>
+    <!-- window -->
+    <rect x="210" y="262" width="28" height="22" rx="3" fill="#C4DEF7"/>
+    <rect x="274" y="262" width="28" height="22" rx="3" fill="#C4DEF7"/>
+  </g>
+</svg>

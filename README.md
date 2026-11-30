@@ -1,10 +1,12 @@
 # Frame Home
 
+<img src="assets/logo/logo.svg" alt="Frame Home" width="96" height="96">
+
 A kiosk dashboard for an Android photo frame, plus Frame Home, a phone app that feeds it photos, notes, events and settings.
 
 The frame is a static web app (vanilla JavaScript, Vite) meant to run fullscreen in a WebView at 1280×800. Frame Home is a small Python server you run on your home network, or install as a community app on [Umbrel](https://umbrel.com). Sample people in the demo are Alex and Sam; change the names in `src/config.js` and in Frame Home to yours.
 
-This tree is a first public snapshot. Nothing here is published to GitHub until the owner does that.
+The logo and wordmark are original to this project. See [docs/ROADMAP.md](docs/ROADMAP.md) for what is already in this tree and what still needs a generic port.
 
 ## Features
 
@@ -58,7 +60,7 @@ Copy `config/.env.example` to `.env.local` in the repo root and edit `src/config
 - `frameHome.live` and `phoneSite`: your Frame Home origin, default `http://127.0.0.1:8706`.
 - `homeAssistant`, `immich`, `door` and `lightning`: optional. Tokens and API keys belong in an uncommitted `.env.local` or in files under Frame Home's data directory, never in the repo.
 
-On the frame, install the on-device bridge in `device/frame-bridge/` (BusyBox `httpd` on `127.0.0.1:8765`). It serves calendar, weather, photos, Wi-Fi status and settings to the WebView. Set `FH_URL` in `frame-home-sync.sh` to your Frame Home origin before you run the sync loop. The default is `http://127.0.0.1:8706`.
+On the frame, install the on-device bridge in `device/frame-bridge/` (BusyBox `httpd` on `127.0.0.1:8765`). It serves calendar, weather, photos, Wi-Fi status and settings to the WebView. Set `FH_URL` in `frame-home-sync.sh` to your Frame Home origin before you run the sync loop. The default is `http://127.0.0.1:8706`. Set `KIOSK` to your Android kiosk app's package name if you want the `reload` command to reopen the dashboard.
 
 ## Frame Home
 
@@ -83,4 +85,4 @@ For a real install, leave `FRAME_HOME_DEMO` unset and add, under the data direct
 
 ## Licence
 
-MIT, see `LICENSE`. Third-party fonts, icons and generated art are listed in `NOTICE`. The dock and weather icons are a static MIT subset of Kubai Icons; the Kubai drawing skill is not included.
+MIT, see `LICENSE`. Third-party fonts, icons and generated art are listed in `NOTICE`. The dock and weather icons are a static MIT subset of Kubai Icons; the Kubai drawing skill is not included. The Frame Home logo in `assets/logo/` is original to this project.

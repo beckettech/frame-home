@@ -28,7 +28,7 @@ export default {
   lightningBridge: 'http://127.0.0.1:8765/cgi-bin/lightning', // keyless strike JSON via fota; the WebView's TLS roots cannot fetch it directly
   // v10 Settings tile: Wi-Fi name + signal from the frame (key=value text, never the password). '' = online/offline only.
   wifiBridge: 'http://127.0.0.1:8765/cgi-bin/wifi',
-  // Frame Home (iHome Server). Lane A: today.json arrives through the bridge (dataBridge ?f=today, synced every 5 min).
+  // Frame Home. Lane A: today.json arrives through the bridge (dataBridge ?f=today, synced every 5 min).
   // live: lane B base URL for the door camera, cameras tile, and events long-poll. The live key is never here: the
   // page reads it from the bridge (?f=live) and keeps it in memory.
   // v10 look: 'hybrid' (default: the original pink/frosted theme + light iOS 6 accents, src/v10/hybrid.css) | 'ios6' (the full iOS 6 restyle)

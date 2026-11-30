@@ -3,10 +3,10 @@
 # Each pass: 1) settings -> $B/data/settings.json (loopback cgi-bin/data?f=settings; the page validates every field)
 #            1b) today -> $B/data/today.json (lane A: calendar, weather, countdowns, notes, grocery; cgi-bin/data?f=today)
 #            1c) live -> $B/data/live.json (lane B key as {"k":...}; cgi-bin/data?f=live; 0600, never logged)
-#            2) photos (hourly, or right after a `sync` command) -> $B/photos/p-*.jpg (widget) + ss-*.jpg (screensaver), loopback cgi-bin/photo
+#            2) photos (hourly, or right after a `sync` command) -> $B/photos/p-*.jpg, loopback cgi-bin/photo
 #            3) commands (fixed allowlist: reload, sync, test-chime; never passed to a shell; each id runs at most once)
 #            4) beat: GET /frame/beat?v=&sv=&up=&ota=&health=&kiosk=&wifi=&last= (status without adb; no ip=, no secrets)
-#   sh frame-home-sync.sh        loop every FH_TICK s (300; started by start.sh, restarted by frame-watchdog.sh)
+#   sh frame-home-sync.sh        loop every FH_TICK s (300; started by start.sh)
 #   sh frame-home-sync.sh once   one pass (tests / manual)
 # Off unless $B/frame.key exists (mode 600; passed with fota -keyfile, key bytes never on argv). The key is never logged: fota errors may carry the URL, so they're discarded.
 # Frame Home unreachable / bad reply -> nothing changes (last good settings + cached photos stay). Only p-/ss-/ic-*.jpg are ever deleted (USB photos untouched).
@@ -15,7 +15,8 @@
 B=${BRIDGE_DIR:-/data/local/frame-bridge}; D=$B/photos; S=$B/frame-home; L=$B/logs/frame-home.log; OTA_ST=${OTA_DIR:-$B/ota}/state
 URL=${FH_URL:-http://127.0.0.1:8706}; HOSTS=${FH_HOSTS-127.0.0.1:8706}; TICK=${FH_TICK:-300}; PHOTO_EVERY=${FH_PHOTO_EVERY:-3600}; MAXN=60
 MAXDEL=${FH_MAXDEL:-20}; STALE=${FH_LOCK_STALE:-5400}; LK=$S/sync.lock
-FOTA=${FOTA:-$B/ota/fota}; AM=${AM:-am}; KIOSK=${KIOSK:-com.wesbos.homehq}; START_URL=http://127.0.0.1:8081/index.html
+# KIOSK is your Android kiosk package; reload uses $KIOSK/.MainActivity. Leave empty until you set one.
+FOTA=${FOTA:-$B/ota/fota}; AM=${AM:-am}; KIOSK=${KIOSK:-}; START_URL=http://127.0.0.1:8081/index.html
 log() { mkdir -p "${L%/*}"; [ -f "$L" ] && [ "$(wc -c < "$L")" -gt 65536 ] && mv -f "$L" "$L.1"; echo "$(date '+%F %T') $*" >> "$L"; }
 # max path extra-query out [timeout s, 60]. -hosts is required; empty HOSTS fails closed without a fetch.
 # No retry when fota exits 2 (the v8 "retry without -hosts" path is gone). Key is -keyfile, never on argv.
@@ -106,7 +107,7 @@ commands() {  # "<id> <cmd>" lines. Only ids above last-cmd run; first contact a
     [ -n "$first" ] && continue
     cmd=${cmd%"$(printf '\r')"}
     case "$cmd" in
-      reload) if ota_busy; then log "cmd $id reload skipped (OTA busy)"; else
+      reload) if ota_busy; then log "cmd $id reload skipped (OTA busy)"; elif [ -z "$KIOSK" ]; then log "cmd $id reload skipped (set KIOSK)"; else
                 "$AM" start -a android.intent.action.VIEW -d "$START_URL?fh=$(date +%s)" -n $KIOSK/.MainActivity >/dev/null 2>&1; log "cmd $id reload"; fi;;
       sync) SYNC_NOW=1; log "cmd $id sync";;
       test-chime) mkdir -p "$B/data"; printf '{"id":%s,"t":%s}\n' "$id" "$(date +%s)" > "$B/data/chime.json"; log "cmd $id test-chime";;
