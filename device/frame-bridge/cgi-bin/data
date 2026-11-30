@@ -1,0 +1,16 @@
+#!/system/bin/sh
+# busybox httpd CGI: GET /cgi-bin/data?f=recipes|packages|countdowns|notes|settings|chime|today|live -> /data/local/frame-bridge/data/<f>.json (read-only, loopback only; CORS open except today/live, see below)
+# Push files with:  adb push recipes.json /data/local/tmp/ && adb shell su -c 'cp /data/local/tmp/recipes.json /data/local/frame-bridge/data/'
+B=${BRIDGE_DIR:-/data/local/frame-bridge}
+hdr() { printf 'Status: %s\r\nContent-Type: %s\r\nCache-Control: no-store\r\nAccess-Control-Allow-Origin: %s\r\n%b\r\n' "$1" "$2" "$O" "$P"; }
+F=${QUERY_STRING%%&*}; F=${F#f=}; [ "f=$F" = "${QUERY_STRING%%&*}" ] || F=   # first param must be f=; pure shell (toybox sed ignores -n)
+# today (calendar, notes) and live (the camera key) are readable only by the live dashboard (127.0.0.1:8081, loopback -> loopback,
+# so no private-network opt-in); the other files stay open for the Frame Home page
+O='*'; P='Access-Control-Allow-Private-Network: true\r\n'
+case "$F" in today|live) O='http://127.0.0.1:8081'; P=;; esac
+case "$F" in
+  recipes|packages|countdowns|notes|settings|chime|today|live) ;;
+  *) hdr "400 Bad Request" text/plain; printf 'usage: ?f=recipes|packages|countdowns|notes|settings|chime|today|live\n'; exit 0;;
+esac
+if [ -s "$B/data/$F.json" ]; then hdr "200 OK" "application/json; charset=utf-8"; cat "$B/data/$F.json"
+else hdr "404 Not Found" text/plain; printf 'no %s.json on the frame\n' "$F"; fi

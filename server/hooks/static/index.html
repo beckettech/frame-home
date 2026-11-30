@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f3edf4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16141c" media="(prefers-color-scheme: dark)">
+<title>Frame Home</title>
+<link rel="stylesheet" href="/static/app.css">
+<link rel="icon" href="/static/icon.png">
+<link rel="apple-touch-icon" href="/static/icon.png">
+<link rel="manifest" href="/static/manifest.webmanifest">
+<script src="/static/app.js" defer></script>
+</head>
+<body>
+<main>
+  <header class="hello">
+    <h1 class="who" id="who">Hi</h1>
+    <p class="status" id="status"><span class="dot" aria-hidden="true"></span><span id="status-text">Checking the frame…</span></p>
+  </header>
+
+  <section class="view" id="v-home" aria-label="Home">
+    <form id="note-form" class="postit">
+      <label class="sr" for="note-text">Love note</label>
+      <textarea id="note-text" maxlength="120" rows="3" autocomplete="off" placeholder="Write a love note…" required></textarea>
+      <p class="row postit-meta"><span>On the frame till midnight, then saved below</span><output id="note-count">0/120</output></p>
+      <button type="submit" class="primary">Stick it on the frame</button>
+      <p class="note" id="note-note" aria-live="polite"></p>
+    </form>
+    <h2>On the frame today</h2>
+    <ul class="notes" id="notes"></ul>
+
+    <h2>Past notes</h2>
+    <ul class="past-notes" id="past-notes"></ul>
+    <button type="button" class="soft btn" id="past-more" hidden>Load more</button>
+
+    <h2 id="ev-h">Coming up</h2>
+    <ul class="items" id="events"></ul>
+    <details class="sheet" id="ev-sheet">
+      <summary class="soft btn">Add to the calendar</summary>
+      <form id="ev-form">
+        <label class="field"><span>Title</span><input type="text" id="ev-title" maxlength="60" autocomplete="off" required></label>
+        <label class="field"><span>Date</span><input type="date" id="ev-date" required></label>
+        <label class="field"><span>Last day (for more than one day)</span><input type="date" id="ev-until"></label>
+        <label class="row field check"><span>All day</span><input type="checkbox" id="ev-all" checked></label>
+        <div class="row field" id="ev-times" hidden><label>From <input type="time" id="ev-start" value="09:00"></label><label>To <input type="time" id="ev-end" value="10:00"></label></div>
+        <button type="submit" class="primary" id="ev-save">Add event</button>
+        <button type="button" class="link" id="ev-cancel" hidden>Cancel edit</button>
+        <p class="note" id="ev-note" aria-live="polite"></p>
+      </form>
+    </details>
+  </section>
+
+  <section class="view" id="v-photos" aria-labelledby="ph-h" hidden>
+    <h2 class="title" id="ph-h">Photos</h2>
+    <figure class="print card" id="print"><img id="now-img" src="/static/icon.png" alt="" width="1280" height="800"><figcaption><b id="now-cap">This hour</b><span class="meta">The frame shows one photo an hour.</span></figcaption></figure>
+    <div class="card list" id="album-box" role="group" aria-label="Album">
+      <div class="li"><p class="t"><b>Album</b><span class="meta" id="photos-meta"></span></p><button type="button" class="plain" id="refresh">Check now</button></div>
+      <p class="meta" id="album-checking" hidden>Checking the album…</p>
+      <form class="li alex" id="album-form" autocomplete="off" hidden>
+        <p class="t"><b>Album link</b><span class="meta" id="album-meta">Not set</span></p>
+        <label class="field"><span class="sr">New album link</span><input type="password" id="album-link" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste a new iCloud shared-album link"></label>
+        <button type="submit" class="plain">Replace link</button>
+        <p class="note" id="album-note" aria-live="polite"></p>
+      </form>
+    </div>
+    <h2>Newest on the frame</h2>
+    <ul class="grid" id="grid"></ul>
+  </section>
+
+  <section class="view" id="v-lists" aria-labelledby="ls-h" hidden>
+    <h2 class="title" id="ls-h">Lists</h2>
+    <p class="row"><b id="groc-title">Groceries</b><span class="meta" id="groc-meta"></span></p>
+    <ul class="card items groc" id="groc"></ul>
+    <p class="meta">Change it in Reminders on the iPhone. The Shortcut sends it here and to the frame.</p>
+  </section>
+
+  <section class="view" id="v-settings" aria-labelledby="st-h" hidden>
+    <h2 class="title" id="st-h">Settings</h2>
+    <div class="card">
+      <p><b>Frame Home</b></p>
+      <p class="meta" id="status-meta"></p>
+      <div class="actions"><button type="button" class="plain" data-cmd="reload">Reload frame</button><button type="button" class="plain" data-cmd="sync">Sync photos</button></div>
+      <p class="note" id="cmd-note" aria-live="polite">The frame checks in every 5 minutes.</p>
+    </div>
+
+    <h2>Display</h2>
+    <form id="settings" class="card">
+      <fieldset class="seg"><legend>Home layout</legend>
+        <div class="opts"><label><input type="radio" name="layout" value="a"><span>A · Wide</span></label><label><input type="radio" name="layout" value="b"><span>B · Side tiles</span></label></div>
+      </fieldset>
+      <label class="row field check" for="snow"><span>Snow <small class="meta">(through Dec 31)</small></span><input type="checkbox" role="switch" id="snow"></label>
+      <fieldset class="seg"><legend>Theme</legend>
+        <div class="opts"><label><input type="radio" name="theme" value="auto"><span>Auto</span></label><label><input type="radio" name="theme" value="light"><span>Light</span></label><label><input type="radio" name="theme" value="dark"><span>Dark</span></label></div>
+      </fieldset>
+      <div class="field">
+        <label class="row" for="boost"><span>Brightness boost</span><output id="boost-out" for="boost">Off</output></label>
+        <input type="range" id="boost" min="0" max="50" step="5" value="0">
+      </div>
+      <button type="submit" class="primary" id="save" disabled>Save</button>
+      <p class="note" id="save-note" aria-live="polite"></p>
+    </form>
+
+    <h2>Doorbell &amp; alerts</h2>
+    <div class="card">
+      <div class="actions"><button type="button" class="plain" data-test="door">Test doorbell</button><button type="button" class="plain" data-cmd="test-chime">Test chime</button><button type="button" class="plain" data-test="lightning">Test lightning</button><button type="button" class="plain" data-test="lightning-close">Close lightning</button></div>
+      <p class="note" id="test-note" aria-live="polite">Tests reach the frame in about a second. Quiet hours apply.</p>
+    </div>
+
+    <div class="alex" id="connections" hidden>
+      <h2>Connections</h2>
+      <div class="card">
+        <dl class="setup" id="setup"></dl>
+        <p><button type="button" id="send-key">Send key to frame</button> <span class="meta" id="key-status" aria-live="polite"></span></p>
+      </div>
+      <div id="loc-box" class="card" role="group" aria-labelledby="loc-h">
+        <h3 id="loc-h">Home location</h3>
+        <p class="meta" id="loc-meta">Location: not set</p>
+        <p class="hint">For weather and lightning. In Maps, long-press home and copy the two numbers. They never show again.</p>
+        <label class="field"><span>Latitude, longitude</span><input type="text" id="loc-in" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="lat, lon"></label>
+        <button type="button" class="plain" id="loc-save">Save</button>
+        <button type="button" class="link" id="loc-clear">Clear</button>
+        <p class="note" id="loc-note" aria-live="polite"></p>
+      </div>
+      <form id="cal-form" class="card" autocomplete="off" hidden>
+        <h3>Calendar</h3>
+        <p class="meta" id="cal-meta">Calendar link: not set</p>
+        <p class="hint">A public calendar link (webcal or https). It never shows again.</p>
+        <label class="field"><span>Calendar link</span><input type="password" id="cal-url" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+        <button type="submit" class="plain">Save link</button>
+        <button type="button" class="link" id="cal-clear" hidden>Remove link</button>
+        <p class="note" id="cal-note" aria-live="polite"></p>
+      </form>
+      <form id="ha-form" class="card" autocomplete="off" hidden>
+        <h3>Home Assistant</h3>
+        <p class="meta" id="ha-meta">Token: not set</p>
+        <p class="hint">In Home Assistant: your profile, Security, Long-lived access tokens, Create token. Paste it here; it never shows again.</p>
+        <label class="field"><span>Home Assistant token</span><input type="password" id="ha-token" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+        <button type="submit" class="plain">Save token</button>
+        <button type="button" class="link" id="ha-clear" hidden>Remove token</button>
+        <p class="note" id="ha-note" aria-live="polite"></p>
+      </form>
+      <form class="card" id="grocery-form" autocomplete="off">
+        <h3>Grocery Shortcut token</h3>
+        <p class="meta" id="grocery-meta">Not set</p>
+        <p class="hint">The iPhone Shortcut posts the list to /api/grocery with the header Authorization: Bearer and this token. Type a new one (16+ letters, digits, - or _) and put the same in the Shortcut. It never shows again.</p>
+        <label class="field"><span class="sr">New Shortcut token</span><input type="password" id="grocery-token" autocomplete="off" autocapitalize="off" spellcheck="false" minlength="16" maxlength="128"></label>
+        <button type="submit" class="plain">Replace token</button>
+        <p class="note" id="grocery-note" aria-live="polite"></p>
+      </form>
+      <form id="door-form" class="card" autocomplete="off">
+        <h3>Door camera</h3>
+        <p class="meta" id="door-meta">No camera yet.</p>
+        <label class="field"><span>Camera IP (LAN)</span><input type="text" id="door-host" inputmode="decimal" placeholder="192.168.0.30"></label>
+        <label class="field"><span>Camera user</span><input type="text" id="door-user" autocapitalize="off"></label>
+        <label class="field"><span>Camera password</span><input type="password" id="door-pw" autocomplete="off"></label>
+        <button type="submit" class="plain">Save camera</button>
+        <button type="button" class="link" id="door-clear" hidden>Remove camera</button>
+        <p class="note" id="door-note" aria-live="polite"></p>
+      </form>
+    </div>
+  </section>
+</main>
+<nav class="tabs" aria-label="Frame Home">
+  <a href="#home" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg>Home</a>
+  <a href="#photos" data-tab="photos"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="m4 17 5-4.5 4 3.5 3-2.5 4 3.5"/></svg>Photos</a>
+  <a href="#lists" data-tab="lists"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5h11M9 12h11M9 17.5h11"/><path d="m3.5 6.5 1.3 1.3 2.2-2.6M3.5 12l1.3 1.3 2.2-2.6"/><circle cx="5" cy="17.5" r="1.2"/></svg>Lists</a>
+  <a href="#settings" data-tab="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg>Settings</a>
+</nav>
+</body>
+</html>

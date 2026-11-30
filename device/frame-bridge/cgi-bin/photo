@@ -1,0 +1,20 @@
+#!/system/bin/sh
+# busybox httpd CGI (loopback): serves the local photo folder /data/local/frame-bridge/photos (push with adb).
+#   GET /cgi-bin/photo?list        -> {"photos":["a.jpg","b.png",...]}   (sorted; only safe file names: letters digits . _ -, jpg/jpeg/png/webp/gif)
+#   GET /cgi-bin/photo?f=a.jpg     -> the image
+B=${BRIDGE_DIR:-/data/local/frame-bridge}; D=$B/photos
+H='Access-Control-Allow-Origin: *\r\nAccess-Control-Allow-Private-Network: true'
+bad() { printf 'Status: %s\r\nContent-Type: text/plain\r\n%b\r\n\r\n%s\n' "$1" "$H" "$2"; exit 0; }
+okname() { case "$1" in ''|.*|*[!A-Za-z0-9._-]*) return 1;; esac; case "$1" in *.jpg|*.jpeg|*.png|*.webp|*.gif|*.JPG|*.JPEG|*.PNG|*.WEBP|*.GIF) return 0;; esac; return 1; }
+case "$QUERY_STRING" in
+  list)
+    printf 'Content-Type: application/json\r\nCache-Control: no-store\r\n%b\r\n\r\n{"photos":[' "$H"
+    first=1; for f in $(ls "$D" 2>/dev/null | LC_ALL=C sort); do okname "$f" && [ -f "$D/$f" ] || continue; [ $first = 1 ] || printf ','; first=0; printf '"%s"' "$f"; done
+    printf ']}\n';;
+  f=*)
+    f=${QUERY_STRING#f=}; f=${f%%&*}
+    okname "$f" && [ -f "$D/$f" ] || bad "404 Not Found" "no such photo"
+    case "$f" in *.png|*.PNG) T=image/png;; *.webp|*.WEBP) T=image/webp;; *.gif|*.GIF) T=image/gif;; *) T=image/jpeg;; esac
+    printf 'Content-Type: %s\r\nCache-Control: max-age=3600\r\n%b\r\n\r\n' "$T" "$H"; cat "$D/$f";;
+  *) bad "400 Bad Request" "usage: ?list or ?f=<name>";;
+esac

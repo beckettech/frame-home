@@ -1,0 +1,45 @@
+#!/system/bin/sh
+# LAN love-note endpoint (busybox httpd on :8766). POST pin=..&from=..&text=.. (form-encoded, <=2 KB).
+# Disabled unless /data/local/frame-bridge/notes.conf exists with a line PIN=<your pin> (chmod 600, set by notes-admin.sh).
+# Limits: >=5 s between notes, <=20 notes/hour, 5 wrong PINs in 10 min -> locked 10 min. Keeps the newest 20 notes in data/notes.json.
+# No CORS headers on purpose (the form page is same-origin). Plain HTTP on the LAN; treat the PIN as the only gate.
+B=${BRIDGE_DIR:-/data/local/frame-bridge}; S=$B/notes-state; mkdir -p "$S" "$B/data"
+[ -x "$B/busybox" ] && awk() { "$B/busybox" awk "$@"; }   # toybox 0.5.2 has no awk: use the frame's busybox (as watchdog/ota scripts do)
+out() { printf 'Status: %s\r\nContent-Type: application/json\r\nCache-Control: no-store\r\n\r\n{"ok":%s,"msg":"%s"}\n' "$1" "$2" "$3"; exit 0; }
+[ "$REQUEST_METHOD" = POST ] || out "405 Method Not Allowed" false "POST only"
+[ -s "$B/notes.conf" ] || out "503 Service Unavailable" false "notes are not enabled on this frame"
+PIN=; while IFS= read -r l || [ -n "$l" ]; do case "$l" in PIN=*) PIN=${l#PIN=}; break;; esac; done < "$B/notes.conf"   # pure shell: toybox sed ignores -n
+[ -n "$PIN" ] || out "503 Service Unavailable" false "no PIN configured"
+len=${CONTENT_LENGTH:-0}; case "$len" in ''|*[!0-9]*) out "400 Bad Request" false "bad length";; esac
+[ "$len" -le 2048 ] || out "413 Payload Too Large" false "too long"
+IFS= read -r BODY; [ ${#BODY} -le "$len" ] || BODY=   # toybox head has no -c; shortcut: a form body is one line (busybox httpd sends Content-Length bytes)
+now=$(date +%s)
+# lockout: count wrong PINs in the last 10 min
+touch "$S/fail" "$S/ok"
+awk -v n="$now" '$1>n-600' "$S/fail" > "$S/fail.tmp"; mv "$S/fail.tmp" "$S/fail"
+[ "$(wc -l < "$S/fail")" -lt 5 ] || out "429 Too Many Requests" false "locked for a few minutes after wrong PINs"
+# decode + sanitize the three fields in awk: line1 pin, line2 from, line3 text
+F=$(printf '%s' "$BODY" | awk '
+function hx(h){return index("0123456789ABCDEF",substr(h,1,1))*16-16+index("0123456789ABCDEF",substr(h,2,1))-1}
+function dec(s,  o,i,h,n){gsub(/\+/," ",s);o="";while((i=index(s,"%"))>0){o=o substr(s,1,i-1);h=toupper(substr(s,i+1,2));if(h ~ /^[0-9A-F][0-9A-F]$/){n=hx(h);o=o "" (n==0?" ":sprintf("%c",n));s=substr(s,i+3)}else{o=o "%";s=substr(s,i+1)}}return o s}
+BEGIN{RS="&"}
+{i=index($0,"=");if(i>0){k=substr($0,1,i-1);v[k]=dec(substr($0,i+1))}}
+END{
+ pin=v["pin"];gsub(/[\r\n]/,"",pin)
+ from=v["from"];gsub(/[^A-Za-z '"'"'-]/,"",from);from=substr(from,1,20)
+ t=v["text"];gsub(/[\001-\037\177]/," ",t);gsub(/  +/," ",t);sub(/^ /,"",t);sub(/ $/,"",t)
+ if(length(t)>600){t=substr(t,1,600);sub(/[\300-\377][\200-\277]*$/,"",t)}
+ gsub(/\\/,"\\\\",t);gsub(/"/,"\\\"",t)
+ print pin;print from;print t;print "."}')   # "." sentinel: $(...) would strip empty last lines
+NL='
+'; F=${F%"$NL."}; gpin=${F%%"$NL"*}; F=${F#*"$NL"}; gfrom=${F%%"$NL"*}; gtext=${F#*"$NL"}   # lines 1-3, no sed
+if [ "$gpin" != "$PIN" ]; then echo "$now" >> "$S/fail"; sleep 1; out "403 Forbidden" false "wrong PIN"; fi
+[ -n "$gtext" ] || out "400 Bad Request" false "write a note first"
+last=$(cat "$S/last" 2>/dev/null || echo 0); [ $((now - last)) -ge 5 ] || out "429 Too Many Requests" false "slow down a little"
+awk -v n="$now" '$1>n-3600' "$S/ok" > "$S/ok.tmp"; mv "$S/ok.tmp" "$S/ok"
+[ "$(wc -l < "$S/ok")" -lt 20 ] || out "429 Too Many Requests" false "that is plenty for this hour"
+echo "$now" >> "$S/ok"; echo "$now" > "$S/last"
+{ printf '{"t":%s000,"from":"%s","text":"%s"}\n' "$now" "$gfrom" "$gtext"; cat "$B/notes.jsonl" 2>/dev/null; } | head -n 20 > "$S/jsonl.tmp"; mv "$S/jsonl.tmp" "$B/notes.jsonl"
+awk 'BEGIN{printf "["} NR>1{printf ","} {printf "%s",$0} END{print "]"}' "$B/notes.jsonl" > "$B/data/notes.json.tmp" && mv "$B/data/notes.json.tmp" "$B/data/notes.json"
+chmod 644 "$B/data/notes.json" 2>/dev/null
+out "200 OK" true "sent"

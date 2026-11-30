@@ -1,0 +1,10 @@
+{
+  "name": "lightning-proxy",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "GOES-19 GLM lightning proximity API for the frame dashboard (Vercel serverless, no keys)",
+  "scripts": { "test": "node test/lightning.test.mjs", "dev": "node dev-server.mjs" },
+  "dependencies": { "jsfive": "^0.4.2" },
+  "engines": { "node": "20.x" }
+}

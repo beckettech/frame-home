@@ -1,0 +1,35 @@
+manifestVersion: 1
+id: frame-home
+category: utilities
+name: Frame Home
+version: "0.5.13"
+icon: data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2IiB3aWR0aD0iMjU2IiBoZWlnaHQ9IjI1NiI+PHJlY3Qgd2lkdGg9IjI1NiIgaGVpZ2h0PSIyNTYiIHJ4PSI2MCIgZmlsbD0iIzE1NUU3NSIvPjxyZWN0IHg9IjQyIiB5PSI1OCIgd2lkdGg9IjE3MiIgaGVpZ2h0PSIxNDAiIHJ4PSIxNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjE0Ii8+PHBhdGggZD0iTTYwIDE4Mmw1MC02MiAzMiAzOCAyMC0yMiAzNCA0NnoiIGZpbGw9IiNmZmYiLz48Y2lyY2xlIGN4PSIxNjgiIGN5PSI5OCIgcj0iMTUiIGZpbGw9IiNGNUI4NDEiLz48L3N2Zz4K
+tagline: Manage the home frame from your phone, and feed it photos
+description: >-
+  Frame Home is the phone dashboard for the frame app in this repository.
+  It can refresh a shared photo album, post notes and events, show the grocery
+  list, and change layout, theme, snow and brightness. The frame pulls a merged
+  today feed with its own key. Run it on your home network only: there is no
+  public URL, and proxied or funnelled requests are refused.
+
+  Setup: on first start the app writes data/frame.key. Send that key to the
+  frame (as the Alex user, or whoever you listed in data/alex-devices), then
+  add a public calendar link and any album links under Setup. Optional Home
+  Assistant, doorbell and grocery-token integrations are described in the
+  README. Sample people in the app are Alex and Sam; change the names to yours.
+releaseNotes: >-
+  0.5.13: The front-door live view no longer drops the connection before the
+  first picture is ready, and the default stream is a bit sharper. Zoom still
+  switches to HD. Home network only.
+developer: BEKtech
+website: https://github.com/beckettech/frame-home
+dependencies: []
+repo: https://github.com/beckettech/frame-home
+support: https://github.com/beckettech/frame-home/issues
+port: 8706
+gallery: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+submitter: BEKtech
+submission: https://github.com/beckettech/frame-home

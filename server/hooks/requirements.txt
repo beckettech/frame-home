@@ -1,0 +1,7 @@
+# Installed once into ${APP_DATA_DIR}/pylib by the compose deps service (web mounts it read-only) (python:3.13-slim has no Pillow). Wheels only, hash-pinned.
+pillow==13.0.0 \
+    --hash=sha256:19b66ca0a4d25cc0200b381ce824c7ea090db61427315e73cfb05dbf1b35c369 \
+    --hash=sha256:5f56499c1a74d2b862beb0c33b8016f99d095858455df9d21583bbbc1c15b582
+# Bundled static ffmpeg for the 0.5.3 HD doorbell restream (web never sees the TV login).
+imageio-ffmpeg==0.8.1 \
+    --hash=sha256:050d6850601c3b3890bd2b28306f3b842b3daea390a561101174375a1c460bda

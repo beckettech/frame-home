@@ -1,0 +1,42 @@
+#!/system/bin/sh
+# busybox httpd CGI: GET /cgi-bin/beat?r=<screen>&p=<port>[&b=<build>] -> $B/beat = "<epoch> <screen> <port>" (loopback only, CORS open).
+# Kiosk heartbeat (v5): the OTA health check waits for "today 8081" after a reload; the watchdog notices a dead WebView.
+# Stores nothing else; only [a-z] screen names (max 16) and a numeric port are kept.
+B=${BRIDGE_DIR:-/data/local/frame-bridge}
+# v9: ?open=wifi|settings = hidden settings entry (hold the dashboard clock 3 s): opens that Android screen over the kiosk
+# (system Back returns to it) and, only if am succeeded, writes $B/settings.open = uptime stamp (no RTC: wall clock jumps)
+# so the watchdog leaves the kiosk and Wi-Fi alone for a while; ?open=done (first touch back on the dashboard) removes it.
+# Only from the dashboard (Referer http://127.0.0.1:8081/), repeats within 10 s ignored; any open= never writes the beat.
+# Lives here, not in its own CGI, because the installed adopt-ota-next.sh only installs whitelisted names (beat is one).
+set -f; r=; p=; b=; o=; O=; IFS='&'; for kv in $QUERY_STRING; do case "$kv" in r=*) r=${kv#r=};; p=*) p=${kv#p=};; b=*) b=${kv#b=};; open|open=*) o=${kv#open=}; O=1;; esac; done; unset IFS
+if [ -n "$O" ]; then
+  case "$HTTP_REFERER" in http://127.0.0.1:8081/*) ;; *) o=;; esac
+  up=$WD_UPTIME; [ -n "$up" ] || { read -r up _ < /proc/uptime; up=${up%.*}; }; case "$up" in ''|*[!0-9]*) up=0;; esac; s=$(cat "$B/settings.open" 2>/dev/null)
+  case "$s" in ''|*[!0-9]*) s=-99;; esac; a=$((up - s))
+  case "$o" in
+    hellofresh)
+      # Public Play package only. Success -> "app" and the same settings hold as Wi-Fi (Back/Home return to the kiosk).
+      # Not installed, or am prints Error -> "web" and the page shows the site itself.
+      out=$(${AM_CMD:-/system/bin/am} start --activity-clear-task -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p com.hellofresh.androidapp 2>&1); rc=$?
+      case "$out" in *Error*|*Exception*) [ "$rc" = 0 ] && rc=1;; esac
+      word=web
+      if [ "$rc" = 0 ]; then word=app; echo "$up" > "$B/settings.open"
+      else { echo "$(date '+%Y-%m-%d %H:%M:%S') beat: hellofresh not installed (rc $rc)" >> "${WD_DIR:-$B/wd}/watchdog.log"; } 2>/dev/null; fi
+      printf 'Status: 200 OK\r\nCache-Control: no-store\r\nAccess-Control-Allow-Origin: *\r\nAccess-Control-Allow-Private-Network: true\r\n\r\n'
+      printf '%s\n' "$word"; exit 0;;
+    wifi) A=android.settings.WIFI_SETTINGS;; settings) A=android.settings.SETTINGS;; done) rm -f "$B/settings.open"; A=;; *) A=;; esac
+  if [ -n "$A" ] && { [ "$a" -lt 0 ] || [ "$a" -ge 10 ]; }; then
+    out=$(${AM_CMD:-/system/bin/am} start --activity-clear-task -a "$A" 2>&1); rc=$?   # Android 6 am exits 0 on "Error: ..."
+    case "$out" in *Error*|*Exception*) [ "$rc" = 0 ] && rc=1;; esac
+    if [ "$rc" = 0 ]; then echo "$up" > "$B/settings.open"
+    else { echo "$(date '+%Y-%m-%d %H:%M:%S') beat: am start $A failed (rc $rc): $(printf '%.120s' "$(echo $out)")" >> "${WD_DIR:-$B/wd}/watchdog.log"; } 2>/dev/null; fi
+  fi
+else
+  case "$r" in ''|*[!a-z]*) r=none;; esac; r=$(printf '%.16s' "$r")
+  case "$p" in ''|*[!0-9]*) p=0;; esac; p=$(printf '%.5s' "$p")
+  echo "$(date +%s) $r $p" > "$B/beat.new" && mv -f "$B/beat.new" "$B/beat"
+  # 11/9 cache fix: the page's build id (hex, max 12) beside the beat ($B/beat keeps its 3 fields for the OTA check); "none" = old page
+  case "$b" in ''|*[!0-9a-f]*) b=none;; esac; b=$(printf '%.12s' "$b")
+  echo "$b" > "$B/beat.build.new" && mv -f "$B/beat.build.new" "$B/beat.build"
+fi
+printf 'Status: 204 No Content\r\nCache-Control: no-store\r\nAccess-Control-Allow-Origin: *\r\nAccess-Control-Allow-Private-Network: true\r\n\r\n'

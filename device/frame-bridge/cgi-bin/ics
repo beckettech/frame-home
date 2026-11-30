@@ -1,0 +1,20 @@
+#!/system/bin/sh
+# busybox httpd CGI.  GET /cgi-bin/ics?i=<index>   -> cached ICS text (CORS open, refreshed every 15 min by ics-refresh.sh)
+#                     GET /cgi-bin/ics?count       -> number of calendars configured
+# The calendar URLs live ONLY in $B/calendars.conf on the frame; they are never sent to the page.
+B=${BRIDGE_DIR:-/data/local/frame-bridge}; DIR=$B/ics
+hdr() { printf 'Status: %s\r\nContent-Type: %s\r\nCache-Control: no-store\r\nAccess-Control-Allow-Origin: *\r\nAccess-Control-Allow-Private-Network: true\r\n' "$1" "$2"; }
+n=$(grep -v -e '^[[:space:]]*#' -e '^[[:space:]]*$' "$B/calendars.conf" 2>/dev/null | wc -l)
+case "$QUERY_STRING" in
+  count*) hdr "200 OK" text/plain; printf '\r\n%s\n' "$n"; exit 0;;
+  i=*) i=${QUERY_STRING#i=}; i=${i%%&*};;
+  *) hdr "400 Bad Request" text/plain; printf '\r\nusage: ?i=N or ?count\n'; exit 0;;
+esac
+case "$i" in ''|*[!0-9]*) hdr "400 Bad Request" text/plain; printf '\r\nbad index\n'; exit 0;; esac
+if [ "$i" -ge "$n" ]; then hdr "404 Not Found" text/plain; printf '\r\nno such calendar (configured: %s)\n' "$n"; exit 0; fi
+[ -s "$DIR/$i.ics" ] || sh "$B/ics-fetch.sh" "$i" >/dev/null 2>&1   # first request before the refresher ran
+if [ -s "$DIR/$i.ics" ]; then
+  hdr "200 OK" "text/calendar; charset=utf-8"; printf 'X-Fetched-At: %s\r\n\r\n' "$(cat "$DIR/$i.ok" 2>/dev/null)"; cat "$DIR/$i.ics"
+else
+  hdr "502 Bad Gateway" text/plain; printf '\r\ncalendar %s not fetched yet (TLS/DNS/URL problem; see docs/CALENDAR.md)\n' "$i"
+fi

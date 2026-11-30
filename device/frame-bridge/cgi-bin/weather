@@ -1,0 +1,58 @@
+#!/system/bin/sh
+# busybox httpd CGI: GET /cgi-bin/weather?<open-meteo query>  -> Open-Meteo JSON fetched on the frame (curl, else fota fetch), cached 30 min,
+# served stale if the network is down. Fallback for when the WebView can't fetch api.open-meteo.com itself (TLS roots). Not a secret.
+# Only lat/lon/unit/locate are honored; the upstream URL is built here, never taken from the request. locate=1: lat/lon from ipwho.is.
+# Android 6 toybox: no wget/curl, sed ignores -n, `head -c` and `find -mmin` fail -> pure-shell parsing, stat ages, `fota fetch`.
+B=${BRIDGE_DIR:-/data/local/frame-bridge}; D=$B/weather; mkdir -p "$D"
+hdr() { printf 'Status: %s\r\nContent-Type: %s\r\nCache-Control: no-store\r\nAccess-Control-Allow-Origin: *\r\nAccess-Control-Allow-Private-Network: true\r\nAccess-Control-Expose-Headers: X-Stale\r\n'"${3:+X-Stale: 1\\r\\n}"'\r\n' "$1" "$2"; }
+# Android has no /etc/resolv.conf: fota fetch gets DNS from getprop (as ota-update.sh), else 1.1.1.1
+if [ -z "$OTA_DNS" ] && command -v getprop >/dev/null 2>&1; then
+  for _p in net.dns3 net.dns4 net.dns1 net.dns2; do _v=$(getprop $_p); [ -n "$_v" ] && OTA_DNS="${OTA_DNS:+$OTA_DNS,}$_v"; done
+fi
+export OTA_DNS=${OTA_DNS:-1.1.1.1}
+# host of a URL this CGI built (never taken from the request). Needed by fota fetch (-hosts is fail-closed).
+fota_hosts() {
+  case "$1" in
+    https://api.open-meteo.com/*) printf '%s' api.open-meteo.com;;
+    https://ipwho.is/*) printf '%s' ipwho.is;;
+    *) return 1;;
+  esac
+}
+fetch() { # <url> <out> <seconds>; FETCH_CMD overrides (prints the body to stdout, like ics-fetch.sh)
+  if [ -n "$FETCH_CMD" ]; then $FETCH_CMD "$1" > "$2" 2>/dev/null
+  elif command -v curl >/dev/null 2>&1; then curl -sSL --max-time "$3" -o "$2" "$1" 2>/dev/null
+  else
+    h=$(fota_hosts "$1") || return 1
+    "$B/ota/fota" fetch -ca "$B/ota/cacert.pem" -hosts "$h" -timeout "$3" "$1" "$2" >/dev/null 2>&1
+  fi
+}
+# seconds since FILE was modified; fails if unknown (callers treat unknown as stale)
+age() { m=$(stat -c %Y "$1" 2>/dev/null) && [ -n "$m" ] || return 1; echo $(( $(date +%s) - m )); }
+old() { a=$(age "$1") || return 0; [ "$a" -lt 0 ] || [ "$a" -gt "$2" ]; }  # FILE older than N s, age unknown, or in the future (no RTC: clock jumped back)
+num() { case "$1" in -*) set -- "${1#-}";; esac; case "$1" in ''|.*|*.|*[!0-9.]*|*.*.*) return 1;; esac; }  # signed decimal: -12.5, 7
+lat= lon= unit= locate= S=
+set -f; IFS='&'
+for kv in $QUERY_STRING; do
+  case "$kv" in latitude=*) lat=${kv#*=};; longitude=*) lon=${kv#*=};; temperature_unit=*) unit=${kv#*=};; locate=*) locate=${kv#*=};; esac
+done
+unset IFS; set +f
+case "$unit" in celsius|fahrenheit) ;; *) unit=fahrenheit;; esac
+LOC=$D/loc.json
+jnum() { tr ',{}' '\n\n\n' < "$LOC.tmp" 2>/dev/null | tr -d ' ' | grep "^\"$1\":" | { read x; printf '%s' "${x#*:}"; }; }
+if [ "$locate" = 1 ]; then
+  if [ ! -s "$LOC" ] || old "$LOC" 21600; then
+    fetch "https://ipwho.is/" "$LOC.tmp" 12
+    nlat=$(jnum latitude); nlon=$(jnum longitude)
+    num "$nlat" && num "$nlon" && printf '%s %s\n' "$nlat" "$nlon" > "$LOC"
+    rm -f "$LOC.tmp"
+  fi
+  if [ -s "$LOC" ]; then read lat lon < "$LOC"; fi  # no location (never located) -> the request's lat/lon
+fi
+num "$lat" || { hdr "400 Bad Request" text/plain; echo "bad latitude"; exit 0; }
+num "$lon" || { hdr "400 Bad Request" text/plain; echo "bad longitude"; exit 0; }
+F=$D/$lat,$lon,$unit.json
+if [ ! -s "$F" ] || old "$F" 1800; then
+  U="https://api.open-meteo.com/v1/forecast?latitude=$lat&longitude=$lon&current_weather=true&daily=weathercode,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=7&temperature_unit=$unit"
+  if fetch "$U" "$F.tmp" 20 && grep -q current_weather "$F.tmp" 2>/dev/null; then mv "$F.tmp" "$F"; else rm -f "$F.tmp"; S=1; fi
+fi
+if [ -s "$F" ]; then hdr "200 OK" "application/json" "$S"; cat "$F"; else hdr "502 Bad Gateway" text/plain; echo "weather fetch failed and nothing cached"; fi

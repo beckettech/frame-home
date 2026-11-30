@@ -1,0 +1,352 @@
+/* v10 "hybrid" look (Alex 6:47 PM): the original frame theme (soft pink-to-lavender ground, frosted glass cards, light serif
+   clock) with light iOS 6 accents only: a fine grain, gentle gloss on chips, buttons and the dock, the month word-art title.
+   On when <body> has class "hy" (config.look = 'hybrid', or ?look=hybrid in the demo). Not scoped by the build: every rule
+   names .hy #stage itself. Static paint only: nothing here animates, no filter / backdrop-filter. */
+body.hy.light{--ink:#3b2430;--sub:#5b4a55;--line:rgba(59,36,48,.12);--acc:#a23854;--accb:#a8405b;--glass:rgba(255,255,255,.58);--cellg:rgba(255,255,255,.46);
+ --emb:0 1px 0 rgba(255,255,255,.35);--b:#2a5fb8;--e:#b5346a;--be:#7546c2}
+body.hy.dark{--ink:#ece6ef;--sub:rgba(255,255,255,.78);--line:rgba(255,255,255,.12);--acc:#f3c9d2;--accb:#a8405b;--glass:rgba(255,255,255,.075);--cellg:rgba(255,255,255,.055);
+ --emb:none;--b:#1e4a96;--e:#8c2450;--be:#5c3694}
+.hy{--r:18px;--serif:Georgia,"Noto Serif","Droid Serif","Times New Roman",serif}
+/* ground: the original gradient (pre-painted once) + a fine static grain instead of linen */
+.hy #stage .bg{background:linear-gradient(160deg,#f8e4da 0%,#efc9c4 50%,#d9b4c8 78%,#c9b3d8 100%)}
+.hy.dark #stage .bg{background:linear-gradient(135deg,#0a0b14 0%,#100e1a 50%,#1a0f16 100%)}
+.hy #stage .bg:after{background:url(./assets/tex/grain.png);opacity:.55}
+.hy.dark #stage .bg:after{opacity:.35}
+/* frosted card: the original glass with its soft top sheen; one static shadow, never animated */
+.hy #stage .tile{border-radius:var(--r);border:1px solid rgba(255,255,255,.88);color:var(--ink);
+ background:linear-gradient(180deg,rgba(255,255,255,.70) 0,rgba(255,255,255,.36) 22%,rgba(255,247,244,.52) 23%,rgba(255,236,230,.66));
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 8px 18px rgba(110,45,70,.16)}
+.hy.dark #stage .tile{border-color:rgba(255,255,255,.12);background:linear-gradient(180deg,rgba(255,255,255,.11),rgba(255,255,255,.05) 22%,rgba(255,255,255,.06));
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 8px 18px rgba(0,0,0,.35)}
+.hy #stage .tile.hft,.hy.dark #stage .tile.hft{background:#1c3d0e;color:#f3f8e8;border-color:#91c11e}
+.hy #stage .hd{font-size:16px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--ink)}
+.hy #stage .hd b{font-size:18px;color:var(--sub)}
+/* clock: light serif, no flip panels */
+.hy #stage .timet{gap:12px;padding-left:22px}
+.hy #stage .flip{gap:0}
+.hy #stage .fc{background:none;border:0;box-shadow:none;padding:0;color:var(--ink);text-shadow:var(--emb);font-family:var(--serif);font-weight:400;font-size:92px;letter-spacing:-2px;line-height:110px;height:110px}
+.hy #stage .fc:before,.hy #stage .fc:after{display:none}
+.hy #stage #clh:after{display:inline;content:":";position:static;background:none;box-shadow:none;height:auto}
+.hy #stage .fc .ap{position:static;margin-left:8px;font-family:FrameSans,Helvetica,Arial,sans-serif;font-size:18px;color:var(--sub);text-shadow:none}
+.hy #stage .tdate .dnum{font-family:var(--serif);font-weight:400;color:var(--acc);text-shadow:var(--emb);font-size:84px}
+/* calendar: frosted, with a gentle rose gloss header that carries the word-art month */
+.hy #stage .tile.cal,.hy #stage .bigcal{background:linear-gradient(180deg,rgba(255,255,255,.62),rgba(255,240,236,.55))}
+.hy.dark #stage .tile.cal,.hy.dark #stage .bigcal{background:rgba(255,255,255,.06)}
+.hy #stage .bigcal{border:1px solid rgba(255,255,255,.88);border-radius:14px;box-shadow:none}
+.hy.dark #stage .bigcal{border-color:rgba(255,255,255,.12)}
+.hy #stage .calhd{background:linear-gradient(#b5506b,#a8405b 52%,#963650 53%,#9d3a56);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -1px 0 rgba(0,0,0,.12)}
+.hy.dark #stage .calhd{background:linear-gradient(#4a2a44,#3a1f36 52%,#31192d 53%,#371c32)}
+.hy #stage .calhd:before,.hy #stage .calhd .torn{display:none}
+.hy #stage .wkd{color:var(--sub);text-shadow:none;text-transform:uppercase;font-size:16px;letter-spacing:.4px}
+.hy #stage .mgrid,.hy.dark #stage .mgrid{border:0;background:none;box-shadow:none;border-radius:0;grid-gap:4px}
+.hy #stage .cal .mgrid{height:calc(100% - 28px)}
+.hy #stage .cell{border-radius:9px;background:var(--cellg);box-shadow:inset 0 1px 0 rgba(255,255,255,.55)}
+.hy.dark #stage .cell{box-shadow:none}
+.hy #stage .cell.out,.hy.dark #stage .cell.out{background:none;box-shadow:none}
+.hy #stage .cell.out .dn{color:#5b4a55;opacity:1}
+.hy.dark #stage .cell.out .dn{color:rgba(255,255,255,.78)}
+.hy #stage .cell.past .dn{color:var(--sub)}
+.hy #stage .cell.today,.hy.dark #stage .cell.today,.hy #stage .bigcal .cell.today{background:rgba(194,80,108,.16);box-shadow:inset 0 0 0 2px var(--acc)}
+.hy #stage .cell.today .dn span{display:inline-block;background:var(--accb);color:#fff;border-radius:10px;min-width:22px;text-align:center;padding:0 5px;margin-left:-3px;text-shadow:none}
+/* chips + legend: soft candy gloss, no hard outline */
+.hy #stage .chip,.hy #stage .lg{border:0;text-shadow:0 -1px 0 rgba(0,0,0,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.hy #stage .chip{border-radius:5px;line-height:22px;min-height:24px;height:auto;font-size:16px}
+.hy #stage .cal .chip{padding:0 2px;letter-spacing:-.4px}
+.hy #stage .c-b{background:linear-gradient(#3570cc,var(--b) 55%)}
+.hy #stage .c-e{background:linear-gradient(#c84378,var(--e) 55%)}
+.hy #stage .c-be{background:linear-gradient(#8a5ad4,var(--be) 55%)}
+.hy #stage .c-n{background:linear-gradient(#77777d,#5f5f64 55%)}
+.hy.dark #stage .c-b{background:var(--b)}
+.hy.dark #stage .c-e{background:var(--e)}
+.hy.dark #stage .c-be{background:var(--be)}
+.hy.dark #stage .c-n{background:#44444a}
+.hy #stage .lg{border-radius:9px}
+/* weather: frosted like the rest (the original had no blue card) */
+.hy #stage .tile.wxt{color:var(--ink);text-shadow:var(--emb);border-color:rgba(255,255,255,.88)}
+.hy.dark #stage .tile.wxt,.hy.dark #stage .tile.holt{border-color:rgba(255,255,255,.12)}
+.hy #stage .wxt:before{display:none}
+.hy #stage .wxt .hd,.hy #stage .wxt .hd b{color:var(--ink)}
+.hy #stage .wxt .wt{font-family:var(--serif);font-weight:400;text-shadow:var(--emb)}
+.hy #stage .wxt .wd,.hy #stage .wxt .wl,.hy #stage .wxt .hr{color:var(--sub)}
+.hy #stage .wxt .hrt{color:var(--ink)}
+.hy #stage .wxt .hrs{border-top:1px solid var(--line);box-shadow:none}
+/* holiday + countdown */
+.hy #stage .tile.holt{border-color:rgba(255,255,255,.88)}
+.hy #stage .holt:after{border-radius:var(--r) var(--r) 0 0;opacity:.6}
+.hy #stage .hn span,.hy #stage .cd1 .cdn{font-family:var(--serif);font-weight:400}
+.hy #stage .cd1 .cdn{color:var(--acc);text-shadow:var(--emb)}
+.hy #stage .cdimg{border-radius:12px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.6)}
+/* app-icon badges: keep the gloss, drop the dark rim */
+.hy #stage .ic{border-color:rgba(255,255,255,.55);box-shadow:0 1px 2px rgba(90,30,50,.25),inset 0 1px 0 rgba(255,255,255,.6)}
+/* max views: frosted sheet, light glossy nav bar, rose glossy buttons */
+.hy #stage .maxp{border-radius:20px;border:1px solid rgba(255,255,255,.9);background:#fbefee;color:var(--ink)}
+.hy.dark #stage .maxp{border-color:rgba(255,255,255,.14);background:#1b1621}
+.hy #stage .mxh{background:linear-gradient(rgba(255,255,255,.9),rgba(255,244,242,.75) 50%,rgba(250,228,226,.8) 51%,rgba(246,222,222,.85));border-bottom:1px solid rgba(160,80,100,.22);box-shadow:inset 0 1px 0 #fff;border-radius:19px 19px 0 0}
+.hy.dark #stage .mxh{background:linear-gradient(rgba(255,255,255,.12),rgba(255,255,255,.06) 50%,rgba(255,255,255,.03) 51%,rgba(255,255,255,.05));border-bottom-color:rgba(255,255,255,.1);box-shadow:none}
+.hy #stage .mxt{color:var(--ink);font-family:var(--serif);font-weight:400;text-shadow:var(--emb)}
+.hy #stage .bbtn,.hy #stage .dbtn,.hy #stage .bbtn:before{border-color:#9d3d56;background:linear-gradient(135deg,#b5506b,#a8405b 50%,#963650 51%,#9d3a56)}
+.hy #stage .bbtn,.hy #stage .dbtn{background:linear-gradient(#b5506b,#a8405b 50%,#963650 51%,#9d3a56);box-shadow:inset 0 1px 0 rgba(255,255,255,.45)}
+.hy #stage .nb{border-color:rgba(255,255,255,.45)}
+.hy #stage .seg6{border-color:rgba(160,80,100,.45);border-radius:9px;box-shadow:none}
+.hy #stage .seg6 span{color:var(--ink);background:linear-gradient(#fff,#f6e4e0);border-left-color:rgba(160,80,100,.3)}
+.hy #stage .seg6 .on{color:#fff;background:linear-gradient(#b5506b,#a8405b 50%,#963650 51%,#9d3a56)}
+.hy #stage .grp,.hy #stage .dayl,.hy #stage .dayr{background:rgba(255,255,255,.7);border-color:rgba(160,80,100,.2);border-radius:14px}
+.hy.dark #stage .grp,.hy.dark #stage .dayl,.hy.dark #stage .dayr{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.1)}
+.hy #stage .grp .row{color:var(--ink)}
+.hy #stage .gh,.hy #stage .gf{color:var(--sub);text-shadow:none}
+/* ===== round 2 (Alex approved 7:00 PM): everything else in the same frosted language. Light iOS 6 accents only:
+   a single gloss line on buttons/toggles, rose instead of iOS blue. Static paint; nothing here moves. */
+/* shared frosted inset surfaces (week cells, package rows, Us cards, grouped rows) */
+.hy #stage .wc,.hy #stage .pk,.hy #stage .usc,.hy #stage .usnext{background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.9);border-radius:12px;box-shadow:inset 0 1px 0 #fff}
+.hy.dark #stage .wc,.hy.dark #stage .pk,.hy.dark #stage .usc,.hy.dark #stage .usnext{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.1);box-shadow:none;color:var(--ink)}
+.hy #stage .wc.today,.hy.dark #stage .wc.today{background:linear-gradient(#b5506b,#a8405b 50%,#963650 51%,#9d3a56);border-color:rgba(255,255,255,.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.45)}
+.hy #stage .wcd,.hy #stage .usc b{color:var(--ink)}
+.hy #stage .wct,.hy #stage .usc span,.hy #stage .usnext{color:var(--sub)}
+.hy #stage .wc.today .wcd,.hy #stage .wc.today .wct{color:#fff}
+.hy #stage .usc b{font-family:var(--serif)}
+/* radar + photos */
+.hy #stage .map{border:1px solid rgba(255,255,255,.9);border-radius:14px;box-shadow:inset 0 0 0 1px rgba(110,45,70,.12)}
+.hy.dark #stage .map{border-color:rgba(255,255,255,.12)}
+.hy #stage .mapleg,.hy #stage .phst{color:var(--sub)}
+.hy #stage .pbig,.hy #stage .th{border:1px solid rgba(255,255,255,.85);border-radius:12px;box-shadow:0 2px 6px rgba(110,45,70,.18)}
+.hy.dark #stage .pbig,.hy.dark #stage .th{border-color:rgba(255,255,255,.12);box-shadow:none}
+/* settings widget: a small gear on a pearl disc, dark ink by day and light ink at night */
+.hy #stage .tile.sett,.hy.dark #stage .tile.sett{background-image:none;box-shadow:0 2px 8px rgba(70,30,40,.22)}
+.hy #stage .tile.sett{background:rgba(255,255,255,.92);border-color:rgba(255,255,255,.94)}
+.hy.dark #stage .tile.sett{background:#f7eef2;border-color:rgba(255,255,255,.75)}
+.hy #stage .sett .gear{color:#3b2430}
+.hy.dark #stage .sett .gear{color:#3b2430}
+/* grouped rows (Settings tile + Settings view) */
+.hy #stage .grp{box-shadow:none}
+.hy #stage .grp .row{border-top-color:var(--line)}
+.hy #stage .grp .row .v,.hy #stage .chk{color:var(--acc);text-shadow:none}
+.hy #stage .grp .row .ch{color:var(--sub)}
+.hy.dark #stage .grp .row{color:var(--ink)}
+/* switch + slider: rose fill, pearl knob (one gloss line, no heavy bevel) */
+.hy #stage .tog{border-color:rgba(160,80,100,.5);background:linear-gradient(#a03a54,#b5506b);box-shadow:inset 0 1px 2px rgba(0,0,0,.2)}
+.hy #stage .tog.off{border-color:rgba(160,80,100,.3);background:linear-gradient(#f1e4e4,#fff)}
+.hy.dark #stage .tog.off{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.18)}
+.hy #stage .tog i,.hy #stage .isl .k{border-color:rgba(160,80,100,.35);background:linear-gradient(#fff,#f3e9ea);box-shadow:0 1px 2px rgba(90,30,50,.3)}
+.hy #stage .isl{border-color:rgba(160,80,100,.3);background:rgba(255,255,255,.7);box-shadow:inset 0 1px 1px rgba(90,30,50,.15)}
+.hy.dark #stage .isl{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.16)}
+.hy #stage .isl .f{border-color:#a9445f;background:linear-gradient(#b5506b,#a03a54);box-shadow:none}
+.hy #stage .nets span{background:rgba(255,255,255,.6);color:var(--ink)}
+.hy.dark #stage .nets span{background:rgba(255,255,255,.08)}
+.hy #stage .bbt .on{background:rgba(194,80,108,.14);color:var(--acc)}
+/* page 3: meals, lists, packages, note */
+.hy #stage .ml{border-bottom-color:var(--line);box-shadow:none;color:var(--ink)}
+.hy #stage .mld,.hy #stage .lh{color:var(--sub)}
+.hy #stage .li,.hy #stage .pkn{color:var(--ink)}
+.hy #stage .pill{border:0;background:linear-gradient(#ffe8c8,#fbd39e);color:#6b3a00;text-shadow:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
+.hy #stage .cb{border-color:rgba(160,80,100,.4);background:rgba(255,255,255,.8);box-shadow:inset 0 1px 1px rgba(90,30,50,.15)}
+.hy.dark #stage .cb{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25)}
+.hy #stage .cb.done,.hy.dark #stage .cb.done{border-color:#a9445f;background:linear-gradient(#b5506b,#a03a54)}
+.hy #stage .pb{border:0;border-radius:6px}
+.hy #stage .note{background:#fff7d6;border:1px solid rgba(255,255,255,.9);border-radius:12px;box-shadow:0 2px 6px rgba(110,45,70,.14);text-shadow:none}
+.hy.dark #stage .note{background:#3a3226;color:#f3e7c8;border-color:rgba(255,255,255,.1);box-shadow:none}
+.hy.dark #stage .note span{color:#d7c79c}
+/* front door tile + view */
+.hy #stage .doort .dsnap,.hy #stage .dmimg{border:1px solid rgba(255,255,255,.85);border-radius:14px;box-shadow:none}
+.hy.dark #stage .doort .dsnap,.hy.dark #stage .dmimg{border-color:rgba(255,255,255,.12)}
+.hy #stage .dmbar{color:var(--ink);text-shadow:none}
+.hy #stage .dlive{border-color:#9d3d56;background:linear-gradient(#b5506b,#a8405b 50%,#963650 51%,#9d3a56)}
+/* max calendar: rose header (shared), frosted month and day sheets, rose "today" marks */
+.hy #stage .bigcal,.hy.dark #stage .bigcal{background-image:none}
+.hy #stage .bigcal .cell.today,.hy.dark #stage .bigcal .cell.today{background:rgba(194,80,108,.16)}
+.hy #stage .mmeta,.hy #stage .ud,.hy #stage .ut,.hy #stage .uw{color:var(--sub)}
+.hy #stage .dayh,.hy #stage .ue{color:var(--ink)}
+.hy #stage .tdy{border:0;background:linear-gradient(#b5506b,#a03a54)}
+.hy #stage .nowl{border-top-color:var(--acc)}
+.hy #stage .nowl span{background:var(--accb)}
+.hy #stage .blk{border:0;border-radius:8px;box-shadow:inset 0 1px 0 rgba(255,255,255,.35);text-shadow:0 -1px 0 rgba(0,0,0,.18)}
+.hy #stage .hl{border-color:var(--line);color:var(--sub)}
+.hy.dark #stage .seg6{border-color:rgba(255,255,255,.18)}
+.hy.dark #stage .seg6 span{color:var(--ink);background:rgba(255,255,255,.06);border-left-color:rgba(255,255,255,.14)}
+.hy.dark #stage .seg6 .on{color:#fff;background:linear-gradient(#a8405b,#8a3450)}
+.hy #stage .nb{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.45);box-shadow:none}
+/* lightning alert card: plum glass instead of iOS 6 navy, rose action */
+.hy #stage .alert{border:1px solid rgba(255,255,255,.7);border-radius:18px;background:linear-gradient(#6b3a5c,#43213c 50%,#371a32);box-shadow:0 10px 24px rgba(60,20,40,.4)}
+.hy #stage .alert:before{border-radius:17px 17px 50% 50%/17px 17px 12px 12px;background:linear-gradient(rgba(255,255,255,.22),rgba(255,255,255,0))}
+.hy #stage .ago{border:1px solid rgba(255,255,255,.45);border-radius:9px;background:linear-gradient(#b5506b,#a8405b 50%,#963650 51%,#9d3a56)}
+.hy #stage .aclk,.hy #stage .ach,.hy #stage .atx{color:#f3dce6}
+/* event banner: a frosted notification card (opaque paint, no blur), rose action; plum in dark */
+.hy #stage .evb{border-radius:18px;border:1px solid #fff;background:linear-gradient(#fffaf8,#f8e9ea);color:var(--ink);text-shadow:none}
+.hy.dark #stage .evb{border-color:rgba(255,255,255,.16);background:linear-gradient(#3a2838,#2a1d2a);color:var(--ink)}
+.hy #stage .evb .evi{border-radius:12px;background:linear-gradient(#b5506b,#a03a54);box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
+.hy #stage .evb .evi svg{fill:#fff}
+.hy #stage .evb .evx b{font-weight:700}
+.hy #stage .evb .evx i{color:var(--sub);opacity:1}
+.hy #stage .evb .evg{color:#fff;border-radius:10px;background:linear-gradient(#b5506b,#a8405b 50%,#963650 51%,#9d3a56);box-shadow:inset 0 1px 0 rgba(255,255,255,.45);text-shadow:0 -1px 0 rgba(0,0,0,.2)}
+/* stale "old data" pill: soft amber glass; white on the rose calendar header */
+.hy #stage .oldd{border-radius:10px;background:rgba(255,236,200,.9);color:#8a5200;box-shadow:inset 0 0 0 1px rgba(214,150,60,.35)}
+.hy.dark #stage .oldd{background:rgba(255,200,120,.16);color:#ffd28f;box-shadow:inset 0 0 0 1px rgba(255,200,120,.25)}
+.hy #stage .calhd .oldd{background:rgba(255,255,255,.88);color:#a9445f;box-shadow:none}
+.hy.dark #stage .calhd .oldd{background:rgba(255,255,255,.14);color:#ffd2dd}
+/* dashboard chrome outside the stage */
+body.hy #offline-badge{border-radius:12px;background:rgba(59,36,48,.62);font-size:13px;font-weight:700}
+/* contrast pass (QA 7:47 PM): body text >= 4.5:1, large >= 3:1. Tones only, same weights. */
+.hy #stage .wc.today .more{color:#fff}
+.hy #stage .blk span{opacity:1}
+.hy #stage .cell.past .c-b{background:rgba(42,95,184,.13);color:#24508f}
+.hy #stage .cell.past .c-e{background:rgba(181,52,106,.12);color:#8e2a55}
+.hy #stage .cell.past .c-be{background:rgba(117,70,194,.13);color:#5b3699}
+.hy #stage .cell.past .c-n{background:rgba(60,60,67,.1);color:#48484d}
+.hy.dark #stage .cell.past .c-b{background:rgba(90,140,230,.16);color:#d7e6fb}
+.hy.dark #stage .cell.past .c-e{background:rgba(230,110,160,.15);color:#f8d5e4}
+.hy.dark #stage .cell.past .c-be{background:rgba(160,120,230,.16);color:#e6d8fa}
+.hy.dark #stage .cell.past .c-n{background:rgba(235,235,245,.12);color:#e4e4ea}
+.hy #stage .cell.past .chip{text-shadow:none;box-shadow:none}
+.hy.dark #stage .slrow .lo,.hy.dark #stage .slrow .hi{color:#9aa0aa}
+.hy.dark #stage .tog.off b{color:#bdbdbd;text-shadow:none}
+body.hy.light{--accent:#a8405b;--acct:#a8405b}
+body.hy.dark{--accent:#a8405b;--acct:#e48aa0}
+.hy #stage .pks,.hy #stage .bbl span{color:#1d7032}
+.hy.dark #stage .pks,.hy.dark #stage .bbl span{color:#5cc878}
+body.hy .legacy .muted{opacity:.8}
+.hy #stage .m-10{color:#ffcf7a}
+/* v11 health Status rows */
+.hy #stage .hcell .hv{color:var(--sub)}
+.hy #stage .hcell.bad .hv{color:#8a5a00}
+.hy.dark #stage .hcell.bad .hv,.hy.dark #stage .hdot{color:#f0b54a}
+/* v11 week view: 7 day columns + a left hour gutter, all-day strip, time-block cards (Alex 2:32 PM) */
+.hy #stage .wkv{display:grid;grid-template-columns:22px repeat(7,minmax(0,1fr));gap:4px;padding:6px 6px 4px;flex:1;min-height:0}
+.hy #stage .wv,.hy #stage .wkgut{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden;border-radius:10px;padding:0;background:var(--cellg,rgba(255,255,255,.5));box-shadow:inset 0 1px 0 rgba(255,255,255,.55)}
+.hy #stage .wkgut{background:transparent;box-shadow:none;overflow:visible}
+.hy #stage .wvd{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;flex:none;gap:1px;height:auto;min-height:40px;padding:6px 2px 4px;color:var(--ink);overflow:visible}
+.hy #stage .wvd span{font-size:var(--t-s);font-weight:700;color:var(--sub);text-transform:uppercase;line-height:1.1}
+.hy #stage .wvd b{display:inline-flex;align-items:center;justify-content:center;font-family:var(--serif);font-weight:400;font-size:22px;line-height:1;min-width:28px;height:28px;overflow:visible}
+.hy #stage .wvd .wvw{display:block;font-size:11px;font-style:normal;font-weight:600;color:var(--sub);height:auto;line-height:13px;padding:1px 0 0}
+.hy #stage .wadc{flex:none;min-height:26px;padding:2px 3px 4px;overflow:hidden}
+.hy #stage .wkgut .wadc{padding:0;min-height:26px}
+.hy #stage .wadc .chip{min-height:22px;height:auto;line-height:16px;font-size:13px;margin:0 0 2px;padding:2px 4px;white-space:normal}
+.hy #stage .wvd .wvh{margin:2px 0 0;padding:0;align-self:stretch;width:100%;min-width:0;min-height:18px;line-height:18px;letter-spacing:-.2px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hy #stage .wtl{flex:1;min-height:0;position:relative;overflow:hidden;background-image:repeating-linear-gradient(to bottom,transparent 0,transparent calc(100%/7 - 1px),var(--line,rgba(59,36,48,.12)) calc(100%/7 - 1px),var(--line,rgba(59,36,48,.12)) calc(100%/7))}
+.hy #stage .wgl{position:absolute;right:1px;left:0;font-size:10px;font-weight:700;color:var(--sub);line-height:11px;text-align:right;white-space:nowrap;pointer-events:none;padding:0}
+.hy #stage .wgl.end{transform:translateY(-100%)}
+.hy #stage .wtl .blk{padding:5px 3px;font-size:16px;line-height:18px;white-space:normal;overflow:hidden;box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-start;min-height:56px}
+.hy #stage .wtl .blk b{display:block;min-width:0;letter-spacing:-.2px;overflow:hidden;text-overflow:ellipsis}
+.hy #stage .wtl .blk span{display:block;margin:1px 0 0;font-size:13px;line-height:15px;font-weight:600;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hy #stage .wtl .blk.nar{padding:3px 4px;font-size:13px;line-height:15px;letter-spacing:-.3px}.hy #stage .wtl .blk.nar b,.hy #stage .wtl .blk.nar span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}.hy #stage .wtl .blk.nar span{font-size:12px;letter-spacing:-.3px} /* QA 2d7a01f: no mid-word breaks, an ellipsis instead */
+.hy #stage .wv .wtl{margin:0 1px 3px}.hy #stage .wkgut .wtl{margin-bottom:3px} /* cards sit inside the today border (Alex 5:08 PM); same inset everywhere keeps the hours aligned */
+.hy #stage .wv .chip i{font-style:normal;font-weight:600;opacity:.85}
+.hy #stage .wv.today{background:rgba(194,80,108,.16);box-shadow:inset 0 0 0 2px var(--acc)}
+.hy #stage .wv.today .wvd b{color:#fff;background:var(--accb);border-radius:14px;padding:0 7px}
+.hy #stage .wv.past .chip,.hy #stage .wv.past .blk{box-shadow:none;text-shadow:none;opacity:.8}
+.hy #stage .wvt{position:relative;z-index:3;margin-left:14px;font-size:var(--t-m);font-weight:700;color:#fff;text-shadow:0 -1px 0 rgba(0,0,0,.4);white-space:nowrap}
+.hy #stage .dad{display:flex;gap:6px;margin:-4px 0 8px}.hy #stage .dad .chip{min-height:24px;height:auto;line-height:22px;font-size:16px;padding:0 8px}
+
+
+.hy #stage .wk .chip{line-height:1.2}
+/* wall distance: caption over the photo of the day, and the Today back control */
+.hy #stage .phst .pbig.solo{height:calc(100% - 32px)}
+.hy #stage .phst .sm{position:absolute;left:12px;right:12px;bottom:10px;z-index:2;margin:0;padding:8px 10px;border-radius:8px;background:rgba(0,0,0,.4);color:#fff;font-size:16px;line-height:1.25;text-shadow:0 1px 2px rgba(0,0,0,.85)}
+.hy #stage .bbtn{min-width:56px;min-height:56px;height:56px}
+.hy #stage .bbtn:before{content:"‹";position:static;width:auto;height:auto;border:0;background:none;box-shadow:none;-webkit-transform:none;transform:none;color:#fff;font-size:34px;line-height:.8}
+/* v11 re-spin: 16px chips, the third chip and +N more stay inside the month cell.
+   Week titles wrap on two lines at word boundaries. Weather, Us and Settings fit. */
+.hy #stage .wkd{line-height:16px;height:16px;margin:0 0 2px}
+.hy #stage .cal .mgrid{height:calc(100% - 18px)}
+.hy #stage .cal .mgrid,.hy #stage .bigcal .mgrid{grid-gap:2px}
+.hy #stage .bcb{padding:6px 6px 4px}
+.hy #stage .bigcal .bcb{padding:12px 68px 8px;position:relative}
+.hy #stage .cell{padding:1px 2px 0}
+.hy #stage .cell .dn{height:16px;line-height:16px}
+.hy #stage .cell .chip{min-height:0;height:18px;line-height:16px;margin-bottom:1px;padding:0 1px;letter-spacing:-.45px;font-size:16px}
+.hy #stage .cell .more{height:16px;line-height:16px;font-size:16px;margin:0;padding:0 1px}
+.hy #stage .wv .chip{white-space:normal;height:auto;min-height:18px;max-height:2.6em;line-height:1.15;margin-bottom:3px;padding:1px 3px;font-size:16px;letter-spacing:-.15px;overflow:hidden;overflow-wrap:break-word;word-break:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.hy #stage .wk{gap:3px}
+.hy #stage .wc{padding:4px 2px}
+.hy #stage .wk .chip{overflow-wrap:break-word;word-break:normal;letter-spacing:-.45px;padding:1px 2px;line-height:1.15}
+.hy #stage .wxt .hd{margin-bottom:2px;min-height:0}
+.hy #stage .wxt .wt{font-size:46px;line-height:1}
+.hy #stage .wxt .wl{margin-top:2px}
+.hy #stage .wxt .hrs{margin-top:2px;padding-top:2px}
+.hy #stage .wxt .hr,.hy #stage .wxt .hrt{line-height:1.05}
+.hy #stage .ust .note{padding:8px 12px;margin-bottom:6px}
+.hy #stage .ust .usc{padding:6px 8px}
+.hy #stage .ust .usnext{margin-top:6px;padding:8px 10px}
+.hy #stage .scol{min-height:0;overflow-y:auto}
+
+/* ---- Alex 11/9, 4:46-4:48 PM: warmer, richer colour; the right column is four colour squares; the weather square is the
+   sky itself; today's love notes are Post-its stuck on the photo. Static paint only (transforms + box-shadow, no filters). */
+body.hy.light{--b:#1d5bc8;--e:#c0185a;--be:#6a32c4;--acc:#a8324f;--cellg:rgba(255,250,245,.62)}
+body.hy.dark{--b:#2a5fc4;--e:#b01e5a;--be:#6a3ac2;--cellg:rgba(255,232,220,.07)}
+.hy #stage .bg{background:linear-gradient(160deg,#f6c9ad 0%,#eca092 40%,#d4849f 70%,#a882c2 100%)}
+.hy.dark #stage .bg{background:linear-gradient(150deg,#170c1b 0%,#24101e 55%,#2e1421 100%)}
+.hy #stage .tile.cal{background:linear-gradient(180deg,rgba(255,250,246,.74),rgba(255,236,228,.64))}
+.hy.dark #stage .tile.cal{background:linear-gradient(180deg,rgba(255,236,226,.09),rgba(255,236,226,.05))}
+.hy #stage .c-b{background:linear-gradient(#2a66d4,var(--b) 60%)}
+.hy #stage .c-e{background:linear-gradient(#cc2566,var(--e) 60%)}
+.hy #stage .c-be{background:linear-gradient(#7740d0,var(--be) 60%)}
+.hy.dark #stage .c-b{background:var(--b)}.hy.dark #stage .c-e{background:var(--e)}.hy.dark #stage .c-be{background:var(--be)}
+/* the squares: each its own colour card */
+.hy #stage .tile.sq{border:0;padding:0;box-shadow:0 12px 24px -12px rgba(80,24,30,.55)}
+.hy.dark #stage .tile.sq{border:0;box-shadow:0 12px 24px -12px rgba(0,0,0,.8)}
+.hy #stage .tile.sq.holt .holfade{background:linear-gradient(180deg,rgba(70,24,64,.55) 0%,rgba(70,24,64,0) 30%,rgba(110,36,70,.55) 62%,rgba(168,84,18,.94) 100%)}
+.hy #stage .tile.sq.phst{background:linear-gradient(160deg,#55293a,#2c141e)}
+.hy.dark #stage .tile.sq.phst{background:linear-gradient(160deg,#3a1d29,#1a0c12)}
+.hy #stage .sq.phst .pbig.solo.bare{left:10px;top:10px;width:calc(100% - 20px);height:calc(100% - 20px);border-radius:12px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+/* weather: the whole square is the sky; lighter at the top, deeper where the temperature sits */
+.hy #stage .tile.wskyq{background:#2f78d0;color:#fff;text-shadow:none}
+.hy #stage .wsky{position:absolute;left:0;top:0;right:0;bottom:0;overflow:hidden}
+/* soft top light baked into the gradient (no oversized radial :before — cheaper paint on the frame) */
+.hy #stage .wsky:before{content:"";position:absolute;left:0;top:0;right:0;height:42%;background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0));pointer-events:none}
+.hy #stage .wsky.wx-sun{background:linear-gradient(180deg,#8ccafb 0%,#4b9be9 52%,#2a6fcb 100%)}
+.hy #stage .wsky.wx-gold{background:linear-gradient(180deg,#ffd08c 0%,#f1906a 44%,#8a4f9e 100%)}
+.hy #stage .wsky.wx-cloud{background:linear-gradient(180deg,#c9d6e4 0%,#8297b0 52%,#5a6f8d 100%)}
+.hy #stage .wsky.wx-rain{background:linear-gradient(180deg,#8295aa 0%,#55698a 50%,#3a4c6a 100%)}
+.hy #stage .wsky.wx-storm{background:linear-gradient(180deg,#5d5f80 0%,#393c5c 50%,#22243b 100%)}
+.hy #stage .wsky.wx-fog{background:linear-gradient(180deg,#cfd3d7 0%,#8e979f 52%,#68717a 100%)}
+.hy #stage .wsky.wx-snow{background:linear-gradient(180deg,#dce8f5 0%,#8ea8c8 52%,#5b7aa2 100%)}
+.hy #stage .wsky.wx-night{background:linear-gradient(180deg,#070c2c 0%,#16205a 55%,#2a3878 100%)}
+.hy #stage .wsky.wx-night:before{background:linear-gradient(180deg,rgba(160,180,255,.14),rgba(160,180,255,0))}
+.hy #stage .wxstars{position:absolute;left:0;top:0;width:100%;height:62%;pointer-events:none;z-index:0}
+.hy #stage .wxi{position:absolute;right:4px;top:6px}
+.hy #stage .wxi .wxa{display:block}
+.hy #stage .wxtemp{position:absolute;left:18px;bottom:10px;font-size:96px;font-weight:700;letter-spacing:-4px;line-height:1;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.hy #stage .wxpop{position:absolute;right:16px;bottom:20px;display:flex;align-items:center;gap:4px;font-size:19px;font-weight:700;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.3)}
+.hy #stage .wsky .ltag{position:absolute;left:12px;top:12px;display:flex;align-items:center;gap:4px;height:28px;padding:0 9px;border-radius:14px;background:rgba(255,255,255,.94);color:#3b2430;font-size:14px;font-weight:700;text-shadow:none}
+.hy #stage .tile.wskyq .oldd{top:auto;bottom:auto;top:12px;right:12px;left:auto}
+/* Weather view: the same sky hero */
+.hy #stage .wxtop.wsky{position:relative;border-radius:16px;padding:16px 20px;color:#fff}
+.hy #stage .wxtop.wsky .wxbig{color:#fff;text-shadow:0 3px 12px rgba(0,0,0,.3)}.hy #stage .wxtop.wsky .wxs{color:#fff;opacity:.92;text-shadow:0 1px 3px rgba(0,0,0,.3)}
+.hy #stage .wxtop.wsky .wskyun div{background:rgba(255,255,255,.18)}.hy #stage .wxtop.wsky .wskyun span{color:rgba(255,255,255,.88)}.hy #stage .wxtop.wsky .wskyun b{color:#fff}
+.hy #stage .wxtop.wsky .wxn,.hy #stage .wxtop.wsky .wskyun{position:relative}
+/* Post-its stuck on the photo: canary, pink, mint, blue, orange; adhesive band on top, curl shadow at the bottom */
+.hy #stage .lovenote.pile{width:150px;height:150px;min-height:0;padding:24px 14px 30px;border:0;border-radius:2px 2px 4px 10px;overflow:hidden;color:#2f2a22;text-shadow:none;
+ font:400 21px/1.12 NoteHand,"Comic Sans MS",cursive;background:#fdf07a;box-shadow:0 1px 1px rgba(0,0,0,.18),0 3px 4px rgba(30,14,6,.35)}
+.hy.dark #stage .lovenote.pile{box-shadow:0 1px 1px rgba(0,0,0,.5),0 3px 5px rgba(0,0,0,.55)}
+.hy #stage .lovenote.pile:before{content:"";position:absolute;left:0;top:0;right:0;height:18px;background:linear-gradient(rgba(90,60,0,.10),rgba(90,60,0,.05))}
+.hy #stage .lovenote.pile:after{content:"";position:absolute;left:0;right:0;bottom:0;height:16px;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.08))}
+.hy #stage .lovenote.pi-yel{background:linear-gradient(#fff59c,#fbe96a)}.hy #stage .lovenote.pi-pnk{background:linear-gradient(#ffb8d6,#ff99c4)}
+.hy #stage .lovenote.pi-mnt{background:linear-gradient(#c3f6d8,#a3ecc2)}.hy #stage .lovenote.pi-blu{background:linear-gradient(#bfe4ff,#9dd3ff)}
+.hy #stage .lovenote.pi-org{background:linear-gradient(#ffd598,#ffbf66)}
+.hy #stage .lovenote.pile p{margin:0;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:break-word}
+.hy #stage .lovenote.pile b{position:absolute;left:14px;bottom:9px;margin:0;font:700 12px/1.2 FrameSans,Helvetica,Arial,sans-serif;color:rgba(47,42,34,.72)}
+/* the home calendar is narrower next to the squares (430px): a compact header, chips and +N line */
+.hy #stage .tile.cal .calhd .mt .yr{display:none} /* the year is in the full calendar */
+.hy #stage .tile.cal .calhd .legend{gap:3px}
+.hy #stage .tile.cal .calhd .cvt{margin-right:6px}.hy #stage .tile.cal .calhd .cvt span{padding:0 8px;font-size:14px}
+.hy #stage .tile.cal .calhd .legend .lg{font-size:13px;padding:0 6px;margin-left:3px}
+.hy #stage .tile.cal .chip{font-size:15px;letter-spacing:-.5px}
+.hy #stage .tile.cal .more{font-size:13px;letter-spacing:-.3px;padding-left:2px}
+
+/* the front door square (Alex 11/9, 4:47 PM): snapshot cover-fit, a small label + time on a soft scrim; calm card without a camera */
+.hy #stage .tile.sq.doorsq{background:linear-gradient(160deg,#3a4656,#1f2733)}
+.hy #stage .dsqb,.hy #stage .dsq0{position:absolute;left:0;top:0;right:0;bottom:0}
+.hy #stage .dsqb img{display:block;width:100%;height:100%;object-fit:cover}
+.hy #stage .dsqc{position:absolute;left:0;right:0;bottom:0;padding:34px 14px 11px;background:linear-gradient(180deg,rgba(12,14,20,0),rgba(12,14,20,.72));color:#fff;display:flex;flex-direction:column;gap:2px;white-space:nowrap}
+.hy #stage .dsqc b{font-size:17px;font-weight:700}.hy #stage .dsqc span{font-size:13px;font-weight:600;color:rgba(255,255,255,.9)}
+.hy #stage .dsq0{background:linear-gradient(160deg,#f7e6d2,#e9cdb3)}
+.hy.dark #stage .dsq0{background:linear-gradient(160deg,#3c2b25,#291c19)}
+.hy #stage .dsq0{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#4a3328}
+.hy #stage .dsq0 svg{color:#a9785a}.hy #stage .dsq0 b{font-size:21px}.hy #stage .dsq0 span{font-size:15px;color:#7a5644}
+.hy.dark #stage .dsq0{color:#f1dfd3}.hy.dark #stage .dsq0 svg{color:#c99a7c}.hy.dark #stage .dsq0 span{color:#d8bfae}
+/* Cameras: dots to switch the shown camera (more than one camera only), top right; each dot has a 32px hit area */
+.hy #stage .dsqd{position:absolute;top:6px;right:6px;display:flex;padding:0 2px;border-radius:16px;background:rgba(12,14,20,.42)}
+.hy #stage .dsqd i{display:block;width:32px;height:28px;position:relative}
+.hy #stage .dsqd i:after{content:"";position:absolute;left:11px;top:9px;width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.55)}
+.hy #stage .dsqd i.on:after{background:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.35)}
+.hy #stage .dsq0 .dsqd{background:rgba(74,51,40,.25)}
+.hy #stage .wtl .blk.nar b{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.hy #stage .wtl .blk .blkm{font-style:normal;font-size:12px;font-weight:700;line-height:15px;display:block}

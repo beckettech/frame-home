@@ -1,0 +1,6 @@
+#!/system/bin/sh
+# busybox httpd CGI: GET /cgi-bin/lux -> {"lux":123.0,"ts":1700000000}  (CORS open, loopback-only server)
+B=${BRIDGE_DIR:-/data/local/frame-bridge}
+set -- $(cat "$B/lux" 2>/dev/null)
+printf 'Content-Type: application/json\r\nCache-Control: no-store\r\nAccess-Control-Allow-Origin: *\r\nAccess-Control-Allow-Private-Network: true\r\n\r\n'
+if [ -n "$1" ]; then printf '{"lux":%s,"ts":%s}\n' "$1" "${2:-0}"; else printf '{"lux":null}\n'; fi

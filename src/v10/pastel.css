@@ -1,0 +1,247 @@
+/* Pastel theme (Alex 11/10, 8:22 AM): soft pastel light and dark across every screen. Loaded after hybrid.css and, like it,
+   not scoped by the build: every rule names .hy itself. Flat colour and tone steps instead of gloss, gradients and borders;
+   shadows only on what floats (notes, banners, pop-ups). Selection = a pastel tint with dark ink (--acct / --onacct); the one
+   strong mark (today, primary buttons, switches) = --acc with --onacc. Person chips: Alex sky, Sam blush, both lilac.
+   Contrast pairs are checked in plans/frame-usability/pastel-wide/NOTES.md. WebView 106: flat paint, no filters. */
+body.hy.light{--pg:#f3edf4;--pt:#fffcfe;--pc:#f6eff6;--pc2:#ece3ee;--ink:#2e2938;--sub:#5f5769;--line:rgba(46,41,56,.10);
+ --acc:#a8476b;--onacc:#fff;--acct:#f8d6e1;--onacct:#5c1a37;--hd:#f8dbe5;--hdink:#4a1f33;--hdsub:#6e3a52;
+ --bbg:#cfe2f8;--bfg:#1b3a61;--ebg:#f9d3df;--efg:#6b1b3d;--bebg:#e2d7f6;--befg:#402672;--nbg:#e6e2ea;--nfg:#38333f;
+ --bpb:#e6eef9;--bpf:#2c4a72;--epb:#f9e6ec;--epf:#7a2e4e;--bepb:#eee8f8;--bepf:#4e3a7a;--npb:#efedf1;--npf:#47424d;
+ --emb:none;--cellg:var(--pc);--glass:var(--pt);--accb:var(--acc);--b:#2f5f9e;--e:#a83a64;--be:#6a4bb0}
+body.hy.dark{--pg:#16141c;--pt:#221f2a;--pc:#2b2735;--pc2:#363141;--ink:#f2eef7;--sub:#bdb5ca;--line:rgba(255,255,255,.09);
+ --acc:#f0b4c7;--onacc:#3a0e21;--acct:#583a52;--onacct:#fbe3ec;--hd:#3a2b3c;--hdink:#f8e6ee;--hdsub:#d9bccb;
+ --bbg:#a9c7ec;--bfg:#0f2139;--ebg:#efb6c8;--efg:#3a0f22;--bebg:#c7b7ec;--befg:#231443;--nbg:#cbc7d3;--nfg:#23202b;
+ --bpb:#2c3a4f;--bpf:#cfe0f6;--epb:#46303b;--epf:#f6d4e0;--bepb:#3a3350;--bepf:#e0d6f6;--npb:#36333d;--npf:#dedbe4;
+ --emb:none;--cellg:var(--pc);--glass:var(--pt);--accb:var(--acc);--b:#a9c7ec;--e:#efb6c8;--be:#c7b7ec}
+body.hy{text-shadow:none}
+::selection{background:var(--acct);color:var(--onacct)}
+/* ground + cards */
+.hy #stage .bg,.hy.dark #stage .bg{background:var(--pg)}
+.hy #stage .bg:after{display:none}
+.hy #stage .tile,.hy.dark #stage .tile,.hy #stage .tile.sq,.hy.dark #stage .tile.sq,.hy #stage .tile.cal,.hy.dark #stage .tile.cal{background:var(--pt);border:0;box-shadow:none;color:var(--ink)}
+.hy #stage .hd,.hy #stage .hd b{color:var(--ink)}
+.hy #stage .ic{border:0;box-shadow:none;background-image:none}
+/* calendar: a blush header with dark ink (the month word-art keeps its own colours), flat cells, pastel person chips */
+.hy #stage .calhd,.hy.dark #stage .calhd{background:var(--hd);box-shadow:none;color:var(--hdink)}
+.hy #stage .calhd .cvr,.hy #stage .wvt{color:var(--hdsub);text-shadow:none}
+.hy #stage .calhd .cvt{background:rgba(74,31,51,.08)}
+.hy.dark #stage .calhd .cvt{background:rgba(0,0,0,.22)}
+.hy #stage .calhd .cvt span{color:var(--hdsub)}
+.hy #stage .calhd .cvt span.on{background:var(--pt);color:var(--hdink)}
+.hy #stage .wkd{color:var(--sub)}
+.hy #stage .cell,.hy.dark #stage .cell,.hy #stage .hwd,.hy #stage .wv{background:var(--pc);box-shadow:none}
+.hy #stage .cell.out,.hy.dark #stage .cell.out{background:none}
+.hy #stage .cell .dn,.hy #stage .cell.past .dn{color:var(--ink)}
+.hy #stage .cell.out .dn,.hy.dark #stage .cell.out .dn{color:var(--sub)}
+.hy #stage .cell.today,.hy.dark #stage .cell.today,.hy #stage .bigcal .cell.today,.hy.dark #stage .bigcal .cell.today,.hy #stage .hwd.today,.hy #stage .wv.today{background:var(--acct);box-shadow:inset 0 0 0 2px var(--acc)}
+.hy #stage .cell.today .dn span,.hy #stage .hwd.today .hwh b,.hy #stage .wv.today .wvd b,.hy #stage .nowl span{background:var(--acc);color:var(--onacc)}
+.hy #stage .nowl{border-top-color:var(--acc)}
+.hy #stage .chip,.hy #stage .lg,.hy #stage .cell.past .chip,.hy #stage .blk{border:0;text-shadow:none;box-shadow:none;opacity:1}
+.hy #stage .c-b,.hy.dark #stage .c-b{background:var(--bbg);color:var(--bfg)}
+.hy #stage .c-e,.hy.dark #stage .c-e{background:var(--ebg);color:var(--efg)}
+.hy #stage .c-be,.hy.dark #stage .c-be{background:var(--bebg);color:var(--befg)}
+.hy #stage .c-n,.hy.dark #stage .c-n{background:var(--nbg);color:var(--nfg)}
+.hy #stage .cell.past .c-b,.hy.dark #stage .cell.past .c-b,.hy #stage .hwd.past .c-b,.hy #stage .wv.past .c-b{background:var(--bpb);color:var(--bpf)}
+.hy #stage .cell.past .c-e,.hy.dark #stage .cell.past .c-e,.hy #stage .hwd.past .c-e,.hy #stage .wv.past .c-e{background:var(--epb);color:var(--epf)}
+.hy #stage .cell.past .c-be,.hy.dark #stage .cell.past .c-be,.hy #stage .hwd.past .c-be,.hy #stage .wv.past .c-be{background:var(--bepb);color:var(--bepf)}
+.hy #stage .cell.past .c-n,.hy.dark #stage .cell.past .c-n,.hy #stage .hwd.past .c-n,.hy #stage .wv.past .c-n{background:var(--npb);color:var(--npf)}
+body #stage .chip.loc{outline-color:currentColor}
+.hy #stage .more,.hy #stage .hwh span,.hy #stage .wvd span,.hy #stage .wvw{color:var(--sub)}
+.hy #stage .hwh b,.hy #stage .wvd b{color:var(--ink)}
+.hy #stage .cell.holi .dn,.hy #stage .wvh{color:#9a4a00}
+.hy.dark #stage .cell.holi .dn,.hy.dark #stage .wvh{color:#ffc58f}
+/* weather: the square is a flat pastel sky, the temperature in ink */
+.hy #stage .tile.wskyq{background:var(--pt);color:var(--ink)}
+.hy #stage .wsky:before{display:none}
+/* weather sky (Alex 11/10 11:19): soft static gradients by condition and time of day; cloud / rain / storm muted */
+.hy #stage .wsky.wx-sun{background:linear-gradient(160deg,#e4f1fd 0%,#c4def7 100%)}.hy #stage .wsky.wx-gold{background:linear-gradient(165deg,#fde6cf 0%,#f8cdc6 55%,#e0cdea 100%)}
+.hy #stage .wsky.wx-cloud{background:linear-gradient(170deg,#eceff4 0%,#d5dce6 100%)}.hy #stage .wsky.wx-rain{background:linear-gradient(170deg,#dfe4ec 0%,#c5cfdc 100%)}
+.hy #stage .wsky.wx-storm{background:linear-gradient(170deg,#dedbea 0%,#c6c1d9 100%)}.hy #stage .wsky.wx-fog{background:linear-gradient(170deg,#efeef1 0%,#dddce2 100%)}
+.hy #stage .wsky.wx-snow{background:linear-gradient(170deg,#f1f6fc 0%,#dbe6f3 100%)}.hy #stage .wsky.wx-night{background:linear-gradient(170deg,#d6d8f3 0%,#b8bce6 100%)}
+.hy.dark #stage .wsky.wx-sun{background:linear-gradient(160deg,#34496a 0%,#24344d 100%)}.hy.dark #stage .wsky.wx-gold{background:linear-gradient(165deg,#5a3d45 0%,#43324a 100%)}
+.hy.dark #stage .wsky.wx-cloud{background:linear-gradient(170deg,#3a414e 0%,#2c323d 100%)}.hy.dark #stage .wsky.wx-rain{background:linear-gradient(170deg,#333d4d 0%,#262e3b 100%)}
+.hy.dark #stage .wsky.wx-storm{background:linear-gradient(170deg,#37344f 0%,#28263b 100%)}.hy.dark #stage .wsky.wx-fog{background:linear-gradient(170deg,#3f4047 0%,#303137 100%)}
+.hy.dark #stage .wsky.wx-snow{background:linear-gradient(170deg,#3a4858 0%,#2b3644 100%)}.hy.dark #stage .wsky.wx-night{background:linear-gradient(170deg,#2c3158 0%,#1f2340 100%)}
+.hy #stage .wxrow{position:absolute;left:16px;right:10px;bottom:12px;display:flex;flex-wrap:nowrap;gap:12px;font-size:16px;font-weight:600;line-height:20px;color:var(--sub);white-space:nowrap;overflow:hidden}
+.hy #stage .wxrow span{display:inline-flex;align-items:center;gap:4px}.hy #stage .wxrow .wxpop{position:static}
+.hy #stage .wxloc{position:absolute;left:17px;bottom:116px;max-width:calc(100% - 112px);font-size:14px;font-weight:600;line-height:18px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hy.layout-b #stage .wxsq .wxloc{left:15px;bottom:89px;max-width:calc(100% - 100px);font-size:13px;line-height:16px}.hy.layout-b #stage .wxsq .ltag ~ .wxloc{display:none}
+.hy #stage .wxtemp,.hy #stage .wxpop{color:var(--ink);text-shadow:none}
+.hy #stage .wxtop.wsky,.hy #stage .wxtop.wsky .wxbig,.hy #stage .wxtop.wsky .wxs,.hy #stage .wxtop.wsky .wskyun b{color:var(--ink);text-shadow:none}
+.hy #stage .wxtop.wsky .wskyun span{color:var(--sub)}.hy #stage .wxtop.wsky .wskyun div{background:rgba(255,255,255,.4)}
+.hy.dark #stage .wxtop.wsky .wskyun div{background:rgba(255,255,255,.08)}
+.hy #stage .wxsun div,.hy #stage .wxhr,.hy.dark #stage .wxsun div,.hy.dark #stage .wxhr{background:var(--pc)}
+.hy #stage .wxhr i{color:#2f5f9e}.hy.dark #stage .wxhr i{color:#a9c7ec}
+/* photo of the day: full bleed, no frame (the dark border is gone) */
+.hy #stage .tile.sq.phst,.hy.dark #stage .tile.sq.phst{background:var(--pc)}
+.hy #stage .sq.phst .pbig.solo.bare,body #stage .phst .pbig.solo.bare{left:0;top:0;width:100%;height:100%;border:0;border-radius:inherit;box-shadow:none}
+.hy #stage .pbig,.hy.dark #stage .pbig,.hy #stage .th,.hy.dark #stage .th{border:0;box-shadow:none}
+/* cameras: the snapshot keeps its scrim; the calm "not set up" card is peach / plum */
+.hy #stage .tile.sq.doorsq,.hy.dark #stage .tile.sq.doorsq{background:var(--pc)}
+.hy #stage .dsq0{background:#fbe3d3;color:#4a2f24}.hy #stage .dsq0 svg{color:#a3705a}.hy #stage .dsq0 span{color:#6d4a3a}
+.hy.dark #stage .dsq0{background:#3a2c33;color:#f6e3da}.hy.dark #stage .dsq0 svg{color:#d9a993}.hy.dark #stage .dsq0 span{color:#dcc3b7}
+/* dock: one row, the open app as a pastel tint */
+.hy #stage .dkb{color:var(--ink)}
+.hy #stage .dkb.on{background:var(--acct);color:var(--onacct)}
+.hy #stage .dkc{border-right-color:var(--line)}
+.hy #stage .dkg{color:var(--sub)}
+/* max views (calendar, weather, countdowns, settings, apps): a flat sheet, tone-step header, tinted Home button */
+.hy #stage .maxp,.hy.dark #stage .maxp{background:var(--pt);border:0;color:var(--ink)}
+.hy #stage .mxh,.hy.dark #stage .mxh{background:var(--pc2);border-bottom:0;box-shadow:none}
+.hy #stage .mxt{color:var(--ink)}
+.hy #stage .bbtn,.hy #stage .dbtn,.hy #stage .dlive,.hy #stage .tdy{border:0;background:var(--acct);color:var(--onacct);box-shadow:none;text-shadow:none}
+.hy #stage .bbtn:before{color:var(--onacct);background:none;border:0}
+.hy #stage .nb{background:var(--pc);border:0;color:var(--ink)}
+.hy #stage .seg6,.hy.dark #stage .seg6{border:0;background:var(--pc2);border-radius:12px;padding:3px}
+.hy #stage .seg6 span,.hy.dark #stage .seg6 span{background:none;border:0;border-radius:9px;color:var(--ink)}
+.hy #stage .seg6 .on,.hy.dark #stage .seg6 .on{background:var(--acct);color:var(--onacct)}
+.hy #stage .bigcal,.hy.dark #stage .bigcal{background:var(--pt);border:0}
+.hy #stage .grp,.hy #stage .dayl,.hy #stage .dayr,.hy.dark #stage .grp,.hy.dark #stage .dayl,.hy.dark #stage .dayr{background:var(--pc);border:0}
+.hy #stage .grp .row{border-top-color:var(--line);color:var(--ink)}
+.hy #stage .grp .row .v,.hy #stage .chk{color:var(--sub)}
+.hy #stage .wc,.hy #stage .pk,.hy #stage .usc,.hy #stage .usnext,.hy.dark #stage .wc,.hy.dark #stage .pk,.hy.dark #stage .usc,.hy.dark #stage .usnext,.hy #stage .cdc,.hy.dark #stage .cdc{background:var(--pc);border:0;box-shadow:none}
+.hy #stage .cdci,.hy.dark #stage .cdci{background-color:var(--pc2)}
+.hy #stage .cdcn,.hy.dark #stage .cdcn,.hy #stage .cd1 .cdn{color:var(--ink)}.hy.dark #stage .cdct{color:var(--ink)}
+.hy #stage .wc.today,.hy.dark #stage .wc.today{background:var(--acct);border:0;box-shadow:none}
+.hy #stage .wc.today .wcd,.hy #stage .wc.today .wct,.hy #stage .wc.today .more{color:var(--onacct)}
+.hy #stage .map,.hy.dark #stage .map{border:0;box-shadow:none}
+/* Settings: the rail as tone steps, the open group as a tint; switches and sliders in the accent */
+.hy #stage .stb{background:var(--pc);color:var(--ink)}
+.hy #stage .stb.on{background:var(--acct);color:var(--onacct)}
+.hy #stage .tog,.hy #stage .cb.done,.hy.dark #stage .cb.done{border:0;background:var(--acc);box-shadow:none}
+.hy #stage .tog b{color:var(--onacc);text-shadow:none}
+.hy #stage .tog.off,.hy.dark #stage .tog.off{background:var(--pc2);border:0}
+.hy #stage .tog.off b,.hy.dark #stage .tog.off b{color:var(--sub)}
+.hy #stage .tog i,.hy #stage .isl .k{border:0;background:#fff;box-shadow:0 1px 3px rgba(30,20,40,.25)}
+.hy #stage .isl,.hy.dark #stage .isl{border:0;background:var(--pc2);box-shadow:none}
+.hy #stage .isl .f{border:0;background:var(--acc)}
+.hy #stage .cb,.hy.dark #stage .cb{border:2px solid var(--sub);background:none;box-shadow:none}
+.hy #stage .nets span,.hy.dark #stage .nets span{background:var(--pc2);color:var(--ink)}
+.hy #stage .bbt .on{background:var(--acct);color:var(--onacct)}
+/* lists, meals, notes, packages */
+.hy #stage .pill{background:#fcebc4;color:#5e3c00;box-shadow:none}
+.hy.dark #stage .pill{background:#4a3c22;color:#fbe3b0}
+.hy #stage .note{background:#fdf3c4;border:0;color:#3a3020}
+.hy.dark #stage .note{background:#3d3524;color:#f6eacb}
+.hy #stage .pks,.hy #stage .bbl span{color:#1f6b3a}.hy.dark #stage .pks,.hy.dark #stage .bbl span{color:#9fdcb4}
+.hy #stage .gcb.on{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+/* love notes: flat pastel Post-its (the pile on the photo) */
+.hy #stage .lovenote.pile:before,.hy #stage .lovenote.pile:after{display:none}
+.hy #stage .lovenote.pi-yel{background:#fcf0a6}.hy #stage .lovenote.pi-pnk{background:#f9c9da}.hy #stage .lovenote.pi-mnt{background:#cdeed9}
+.hy #stage .lovenote.pi-blu{background:#cfe4f8}.hy #stage .lovenote.pi-org{background:#fbdcb8}
+.hy #stage .lovenote{background:#f9d6e0;color:#3a2130}.hy #stage .notemore{background:#f9d6e0;color:#3a2130}
+.hy #stage .notepop{background:var(--pt);color:var(--ink)}.hy #stage .noteline{border-top-color:var(--line)}
+/* floating cards: event banner, lightning alert, old-data pill */
+.hy #stage .evb,.hy.dark #stage .evb{background:var(--pt);border:0;color:var(--ink);box-shadow:0 10px 28px -10px rgba(30,20,40,.35)}
+.hy #stage .evb .evi{background:var(--acct);box-shadow:none}.hy #stage .evb .evi svg{fill:var(--onacct)}
+.hy #stage .evb .evg{background:var(--acc);color:var(--onacc);box-shadow:none;text-shadow:none}
+.hy #stage .evb .evx i{color:var(--sub)}
+.hy #stage .alert{background:var(--pt);border:0;box-shadow:0 10px 28px -10px rgba(30,20,40,.4)}
+.hy #stage .alert:before{display:none}
+.hy #stage .aclk,.hy #stage .ach,.hy #stage .atx{color:var(--ink);text-shadow:none}
+.hy #stage .ago{border:0;background:var(--acc);color:var(--onacc);text-shadow:none}
+.hy #stage .oldd,.hy #stage .calhd .oldd{background:#fcebc4;color:#6b4300;box-shadow:none}
+.hy.dark #stage .oldd,.hy.dark #stage .calhd .oldd{background:#4a3c22;color:#fbe3b0}
+.hy #stage .dko{background:var(--ink);color:var(--pt)}
+/* camera and door pop-ups (body level, outside #stage): blush header, the picture on the page ground, the X as an ink disc */
+body.hy #doorpop{background:var(--pg);color:var(--ink)}
+body.hy #doorpop .dph{background:var(--hd);color:var(--hdink);box-shadow:none}
+body.hy #doorpop .dpt{color:var(--hdsub)}
+body.hy #doorpop .dpm{background:rgba(74,31,51,.10);color:var(--hdink)}
+body.hy.dark #doorpop .dpm{background:rgba(0,0,0,.25)}
+body.hy #doorpop .dpx{border:0;background:var(--ink);color:var(--pt);box-shadow:0 4px 14px rgba(30,20,40,.3)}
+body.hy #doorpop .dpx:active{background:var(--sub)}
+body.hy #doorpop .dpv img,body.hy #doorpop .dpo{background:var(--pc)}
+body.hy #doorpop .dpo,body.hy #doorpop .dpf{color:var(--sub)}
+body.hy #doorpop .dpr{background:var(--acct);color:var(--onacct);border:0}
+/* legacy app screens (Lists, Meals, Recipes, Packages, Us, Photos) and the photo menu: same tokens */
+body.hy.light .legacy,body.hy.dark .legacy{--bg:var(--pg);--glass:var(--pt);--glass-line:transparent;--side:var(--pc);--fg:var(--ink);--muted:var(--sub);--line:var(--line);
+ --accent:var(--acc);--acct:var(--acc);--cell:var(--pc);--chip:var(--pc2);--wev:var(--pc);--surface:var(--pt);--row:var(--pc);--shadow:none}
+body.hy .legacy .seg button.on,body.hy .legacy .btn.primary,body.hy .legacy .li.on,body.hy .legacy .stab.on,body.hy .legacy #soon,body.hy #overlay .dbdismiss{color:var(--onacc)}
+body.hy.dark .legacy .btn{background:var(--pc2);color:var(--ink);border-color:transparent}
+body.hy.dark .legacy .btn.primary{background:var(--acc);color:var(--onacc)}
+.hy #stage .dkg svg:not(.ki) path{fill:var(--sub)}
+.hy.dark #stage .calhd .cvt span.on{background:rgba(255,255,255,.16);color:var(--hdink)}
+body.hy .legacy .stab.on{background:var(--acc);border-color:var(--acc)}
+.hy #stage .dim{background:rgba(243,237,244,.94)}
+.hy.dark #stage .dim{background:rgba(22,20,28,.94)}
+/* Layout A (default, body.layout-a): the four tiles are 242 x 190 under the full-width calendar; the weather art and temperature scale to fit */
+.hy.layout-a #stage .wxsq .wxi{right:6px;top:4px}.hy.layout-a #stage .wxsq .wxi svg{width:96px;height:96px}
+.hy.layout-a #stage .wxsq .wxtemp{left:16px;bottom:40px;font-size:72px;letter-spacing:-3px}
+.hy.layout-a #stage .holt .hn span{font-size:46px}
+/* Layout B (body.layout-b): the tile column is 250 wide; weather, holiday and cameras are 110 tall, the photo 200 */
+.hy.layout-b #stage .wxsq .wxi{right:8px;top:2px}.hy.layout-b #stage .wxsq .wxi svg{width:74px;height:74px}
+.hy.layout-b #stage .wxsq .wxtemp{left:14px;bottom:34px;font-size:54px;letter-spacing:-2px}.hy.layout-b #stage .wxsq .wxrow{left:14px;bottom:9px;gap:9px;font-size:14px}
+.hy.layout-b #stage .holt .holtx{top:10px;bottom:10px}.hy.layout-b #stage .holt .holtx.hw .hn{top:10px}.hy.layout-b #stage .holt .hn span{font-size:40px}
+.hy.layout-b #stage .doorsq .dsqc{padding:20px 12px 8px}.hy.layout-b #stage .doorsq .dsqc b{font-size:16px}
+.hy.layout-b #stage .doorsq .dsq0 b{font-size:18px}.hy.layout-b #stage .doorsq .dsq0 svg{width:30px;height:30px}
+/* Monthly bar themes (season.js THEMES): the entry's colours arrive as --l-* / --d-* on the .calhd; the art fills the free space
+   between the title (and range) and the toggle / nav, so it never sits under text in either layout or the full calendar */
+.hy.light #stage .calhd.th{--hd:var(--l-bar);--hdink:var(--l-ink);--hdsub:var(--l-sub);--thp:var(--l-pill);--tho:var(--l-on)}
+.hy.dark #stage .calhd.th{--hd:var(--d-bar);--hdink:var(--d-ink);--hdsub:var(--d-sub);--thp:var(--d-pill);--tho:var(--d-on)}
+.hy #stage .calhd.th .mt{font-family:var(--thf),FrameSans;font-size:var(--ths);font-weight:400;letter-spacing:0;color:var(--hdink);text-shadow:none}
+.hy #stage .calhd.th .cvt,.hy.dark #stage .calhd.th .cvt{background:var(--thp);margin-left:0}
+.hy #stage .calhd.th .cvt span.on,.hy.dark #stage .calhd.th .cvt span.on{background:var(--tho);color:var(--hdink)}
+.hy #stage .calhd.th .nb{background:var(--thp);color:var(--hdink);text-shadow:none}
+.hy #stage .calhd .tha{flex:1 1 0;min-width:0;align-self:stretch;margin:0 8px -6px;color:var(--hdsub);pointer-events:none}
+.hy #stage .calhd .tha svg{display:block;width:100%;height:100%}
+.hy #stage .calhd.th .mnav{margin-left:0}
+.hy #stage .calhd .thq{flex:none;margin-left:14px;font:400 17px/1 NoteHand,FrameSans;color:var(--hdsub);white-space:nowrap;position:relative;z-index:3}
+.hy.layout-b #stage .tile.cal .calhd .thq,.hy #stage .tile.cal.cwk .calhd .thq{display:none} /* B's bar and the home week bar have no room */
+/* empty-day doodles (season.js cellDeco): bottom-right, under the cell's text, faint, never tappable */
+.hy #stage .dzdefs{position:absolute;width:0;height:0;overflow:hidden}
+.hy #stage .cell{position:relative}.hy #stage .cell .dn{position:relative;z-index:1}
+/* today (Alex 12:23 PM): the date badge fills the cell's top-left corner (flush, the cell's 9px radius), never clipped */
+.hy #stage .cell.today .dn span{margin:-1px 0 0 -5px;padding:2px 7px 0;height:18px;line-height:16px;box-sizing:border-box;min-width:0;border-radius:9px 0 9px 0;vertical-align:top}
+.hy #stage .cdeco{position:absolute;right:5px;bottom:4px;width:22px;height:22px;opacity:.45;color:var(--sub);pointer-events:none;z-index:0}
+.hy #stage .cdeco.r{transform:rotate(-14deg)}
+.hy #stage .bigcal .cdeco{width:34px;height:34px;right:8px;bottom:8px}
+.hy.dark #stage .cdeco{opacity:.55}
+.hy.layout-b #stage .tile.cal.cwk .tha .sg{display:none} /* B week bar: too narrow for the signs, the middle of the scene stays */
+.hy #stage .bigcal .calhd .thq{display:none} /* the full calendar bar: year + nav buttons leave room for the scene, not the quote too */
+
+/* week view: centered day numbers, unclipped today badge (same ink as the month marker) */
+.hy #stage .hwh{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;height:auto;min-height:28px;margin:0 0 4px;padding:2px 0;overflow:visible;text-align:center}
+.hy #stage .hwh span{line-height:14px}
+.hy #stage .hwh b{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;padding:0 6px;overflow:visible;border-radius:12px}
+.hy #stage .hwd{overflow:hidden}
+.hy #stage .hwd .hwh,.hy #stage .wv .wvd{overflow:visible}
+.hy #stage .hwd.today .hwh b,.hy #stage .wv.today .wvd b{margin:0;box-sizing:border-box}
+body.hy #doorpop .dpz{color:#fff}
+
+/* Kubai icon palettes. Light: tints of the ink so a mid-gray body, dark outline and a lighter cap stay distinct.
+   Dark: its own spread (not a near-white tint of --ink). Lighter body, mid-tone outline and detail strokes,
+   a saturated accent, and a soft glow so the 2-tone fill and inner details still read. */
+.hy.light{--k:#2e2938;--k-deep:#241B2C;--k-mid:#2A2533;--k-lo1:#635F6B;--k-a1:#66626D;--k-a2:#706C76;--k-lo0:#7C7882;--k-a3:#817E87;--k-up1:#9B98A0;--k-a4:#A19EA6;--k-up0:#C1C0C4;--k-a5:#CAC6CC;--k-shadow:#716E78;--mb-flag:#e24b3c;--mb-flag-edge:#9e2a22}
+.hy.dark{--k:#8E879C;--k-deep:#C484D0;--k-mid:#6A6478;--k-lo1:#A8A2B4;--k-a1:#B8B2C2;--k-a2:#C8C2D2;--k-lo0:#CBC6D4;--k-a3:#D8D3E0;--k-up1:#E4E0EB;--k-a4:#EDE9F2;--k-up0:#F6F3FA;--k-a5:#F3F0F7;--k-shadow:#D4CDEA;--mb-flag:#ff7a6a;--mb-flag-edge:#ffd0c8}
+.hy.light .th-11,.hy.light .th.th-11{--k:#6e2f12;--k-deep:#571F0E;--k-mid:#642B10;--k-lo1:#93634F;--k-a1:#956751;--k-a2:#9C705C;--k-lo0:#A47C6A;--k-a3:#A78270;--k-up1:#BA9B8E;--k-a4:#BEA195;--k-up0:#D4C1B9;--k-a5:#DAC7C2;--k-shadow:#9C725E;--mb-flag:#e24b3c;--mb-flag-edge:#fff4ee}
+.hy.dark .th-11,.hy.dark .th.th-11{--k:#C4A078;--k-deep:#E09860;--k-mid:#8A5A3C;--k-lo1:#C4A890;--k-a1:#D0B8A0;--k-a2:#DCC8B4;--k-lo0:#E4D4C4;--k-a3:#E8D8C8;--k-up1:#F0E4D4;--k-a4:#F2E8DC;--k-up0:#FBF4EA;--k-a5:#F7F0E6;--k-shadow:#E8D8C0;--mb-flag:#ff6b52;--mb-flag-edge:#fff0e4}
+.hy.light .th-12,.hy.light .th.th-12{--k:#8e1f35;--k-deep:#70152A;--k-mid:#811C30;--k-lo1:#AB5769;--k-a1:#AC5B6B;--k-a2:#B16674;--k-lo0:#B87280;--k-a3:#BB7885;--k-up1:#C9939F;--k-a4:#CC99A5;--k-up0:#DDBDC3;--k-a5:#E2C3CB;--k-shadow:#B26876;--mb-flag:#ff3b3b;--mb-flag-edge:#fff6f0}
+.hy.dark .th-12,.hy.dark .th.th-12{--k:#D498A4;--k-deep:#E07088;--k-mid:#A05868;--k-lo1:#D4A8B0;--k-a1:#E0B8C0;--k-a2:#E8C4CC;--k-lo0:#ECC8D0;--k-a3:#F0D0D8;--k-up1:#F6DCE2;--k-a4:#FADFE6;--k-up0:#FFF0F3;--k-a5:#F8E8EC;--k-shadow:#F0C8D0;--mb-flag:#ff5c4c;--mb-flag-edge:#fff0f2}
+/* Dark skies: cream 2-tone body, mid-warm outline, rose accent, soft glow — not a flat white silhouette. */
+.hy.dark .wsky,.ic.ki-on-dark{--k:#B8A898;--k-deep:#D090B0;--k-mid:#8A7A70;--k-lo1:#E0D4C8;--k-a1:#E8DCD0;--k-a2:#F0E6DA;--k-lo0:#F2EAE0;--k-a3:#F4EDE4;--k-up1:#F8F2EA;--k-a4:#FBF6F0;--k-up0:#FFFCF8;--k-a5:#FBF7F2;--k-shadow:#E8D8C8}
+/* The dock's month theme (season.js dockTheme, Alex 11/11: the bottom bar matches the month): its colours arrive as --l-d* / --d-d* on
+   the dock tile and replace the pastel ink, line and selection there; th-<m> on the same tile tints the Kubai icons (above). The light
+   string (.dtha) runs along the top 12px, behind the buttons and above every icon and label. */
+.hy.light #stage .tile.dk.dth{--pt:var(--l-dbg);--ink:var(--l-dink);--sub:var(--l-dsub);--line:var(--l-dline);--acct:var(--l-don);--onacct:var(--l-donink);--dring:var(--l-dring)}
+.hy.dark #stage .tile.dk.dth{--pt:var(--d-dbg);--ink:var(--d-dink);--sub:var(--d-dsub);--line:var(--d-dline);--acct:var(--d-don);--onacct:var(--d-donink);--dring:var(--d-dring)}
+.hy #stage .tile.dk.dth .dkb.on{box-shadow:inset 0 0 0 2px var(--dring)}
+.hy #stage .tile.dk .dtha{position:absolute;left:0;right:0;top:0;height:12px;overflow:hidden;border-radius:var(--r) var(--r) 0 0;color:var(--sub);pointer-events:none;z-index:0}
+.hy #stage .tile.dk .dtha svg{display:block;width:100%;height:12px}
+.hy #stage .tile.dk.dth .dkc,.hy #stage .tile.dk.dth .dka,.hy #stage .tile.dk.dth .dkg{position:relative;z-index:1}
+
+/* December: cranberry today badge, gold ring, cream cell — scoped to the themed calendar tile (no :has(), Chrome 106) */
+.hy.light #stage .tile.cal.th-12 .cell.today{background:#f4e6dc;box-shadow:inset 0 0 0 2px #c4a078}
+.hy.light #stage .tile.cal.th-12 .cell.today .dn span{background:#8e1f35;color:#fffdf8}
+.hy.dark #stage .tile.cal.th-12 .cell.today{background:#3a2a2c;box-shadow:inset 0 0 0 2px #e09860}
+.hy.dark #stage .tile.cal.th-12 .cell.today .dn span{background:#e07088;color:#1f1518}
+.hy.light #stage .tile.cal.th-12 .hwd.today,.hy.light #stage .tile.cal.th-12 .wv.today{background:#f4e6dc;box-shadow:inset 0 0 0 2px #c4a078}
+.hy.light #stage .tile.cal.th-12 .hwd.today .hwh b,.hy.light #stage .tile.cal.th-12 .wv.today .wvd b{background:#8e1f35;color:#fffdf8}
+.hy.dark #stage .tile.cal.th-12 .hwd.today,.hy.dark #stage .tile.cal.th-12 .wv.today{background:#3a2a2c;box-shadow:inset 0 0 0 2px #e09860}
+.hy.dark #stage .tile.cal.th-12 .hwd.today .hwh b,.hy.dark #stage .tile.cal.th-12 .wv.today .wvd b{background:#e07088;color:#1f1518}
+
+/* v11 cam-room: chips in the gutters, not a tinted top bar */
+body.hy #doorpop .dph{background:none;box-shadow:none;color:var(--ink)}
+body.hy #doorpop .dph b,body.hy #doorpop .dpt,body.hy #doorpop .dpm{background:rgba(255,247,242,.92);color:var(--ink)}
+body.hy #doorpop .dpt{color:var(--hdsub)}
+body.hy #doorpop .dpx:focus-visible{outline-color:var(--ink)}

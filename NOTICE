@@ -1,0 +1,55 @@
+Third-party assets bundled with the frame dashboard
+====================================================
+
+src/v10/assets/fonts/NimbusSans-Regular.woff, NimbusSans-Bold.woff
+  Nimbus Sans (URW++ Design & Development), as shipped with URW base35 / Ghostscript fonts.
+  License: GNU Affero General Public License v3 with the URW font exception: documents/pages that
+  merely embed or display the font are not covered by the AGPL. Modifying or redistributing the font
+  files themselves is AGPL. Modified (v10, 2026-10-28): subset to Latin + punctuation, degree sign, arrows and
+  repacked as WOFF for a faster cold start (fontTools pyftsubset, --flavor=woff, from NimbusSans-Regular.otf /
+  NimbusSans-Bold.otf of urw-base35-fonts). These modified files stay under AGPL v3 + the font exception; the
+  unmodified sources are at the upstream link below. Used as the dashboard UI face (Helvetica-like, iOS 6 look).
+  Upstream: https://github.com/ArtifexSoftware/urw-base35-fonts
+
+src/v10/assets/fonts/month/*.woff  (word-art month titles, one font per month)
+  Cinzel, Great Vibes, Lobster, Pacifico, Dancing Script, Alfa Slab One, Bungee, Graduate, Creepster, Rye:
+    SIL Open Font License 1.1. Luckiest Guy, Mountains of Christmas: Apache License 2.0.
+  Full license texts: src/v10/assets/fonts/month/licenses/
+
+Sound: the lightning chime is synthesized at runtime with WebAudio (src/v10/chime.js). No audio files.
+      As of 2026-11-19 the frame stays silent except on-screen keyboard key clicks (FRAME_MUTE); the synthesizer is kept but not played.
+
+Textures and backgrounds (src/v10/assets/tex, bg-*.jpg) and public/img/sample/ss-demo.jpg are procedurally
+generated for this project (numpy + PIL scripts); no Apple, stock or downloaded images.
+
+src/v10/kubai.js  (dock and weather icons)
+  Kubai Icons, a static subset of kubai-icons-static 0.6.0 (home, calendar, utensils, list-checks,
+  frying-pan, package, cloud-sun, mail, camera, settings, sun, moon, cloud, cloud-moon, cloud-fog,
+  cloud-drizzle, cloud-rain, cloud-snow, cloud-lightning, cloud-hail, sunrise, sunset, droplet).
+  Copyright (c) 2026 Kubai087 and the Kubai Icons contributors.
+  License: MIT. The icon artwork only; the Kubai drawing skill is not included.
+
+  MIT License
+
+  Permission is hereby granted, free of charge, to any person obtaining a copy
+  of this software and associated documentation files (the "Software"), to deal
+  in the Software without restriction, including without limitation the rights
+  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+  copies of the Software, and to permit persons to whom the Software is
+  furnished to do so, subject to the following conditions:
+
+  The above copyright notice and this permission notice shall be included in all
+  copies or substantial portions of the Software.
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+  FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+  AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+  SOFTWARE.
+
+  Upstream: https://github.com/kubai087/kubai-icons  (LICENSE-ICONS)
+
+public/img/sample/door-demo.jpg, demo-cam-drive.jpg, demo-cam-yard.jpg, mail-sample.gif
+  Illustrated placeholders drawn for this public tree (PIL). They are not photographs of a real home or real mail.

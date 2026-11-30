@@ -1,0 +1,27 @@
+#!/system/bin/sh
+# busybox httpd CGI: GET /cgi-bin/screen?state=off|on  -> physically blank / restore the backlight.
+# The touch panel stays live (screen is NOT put to sleep), so the page's 2-minute touch-wake still works.
+# UNTESTED ON HARDWARE: the backlight node differs per panel. Set BL_SYSFS if autodetect fails.
+B=${BRIDGE_DIR:-/data/local/frame-bridge}
+printf 'Content-Type: text/plain\r\nCache-Control: no-store\r\nAccess-Control-Allow-Origin: *\r\nAccess-Control-Allow-Private-Network: true\r\n\r\n'
+case "$QUERY_STRING" in
+  *state=off*) S=off;; *state=on*) S=on;; *) echo "usage: ?state=on|off"; exit 0;;
+esac
+BL=${BL_SYSFS:-$(ls /sys/class/backlight/*/brightness 2>/dev/null | head -n 1)}
+if [ -n "$BL" ]; then
+  if [ "$S" = off ]; then
+    [ -f "$B/bl.saved" ] || cat "$BL" > "$B/bl.saved"
+    echo 0 > "$BL"
+  else
+    [ -f "$B/bl.saved" ] && { cat "$B/bl.saved" > "$BL"; rm -f "$B/bl.saved"; }
+  fi
+else  # Android setting fallback: needs manual brightness mode (auto mode would override it)
+  if [ "$S" = off ]; then
+    [ -f "$B/set.saved" ] || { settings get system screen_brightness_mode; settings get system screen_brightness; } > "$B/set.saved"
+    settings put system screen_brightness_mode 0; settings put system screen_brightness 0
+  elif [ -f "$B/set.saved" ]; then
+    { read m; read b; } < "$B/set.saved"
+    settings put system screen_brightness "$b"; settings put system screen_brightness_mode "$m"; rm -f "$B/set.saved"
+  fi
+fi
+echo "screen $S"

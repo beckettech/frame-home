@@ -1,0 +1,21 @@
+// QA 615fdb4 #5: a 401 on the events long-poll stops the loop; the only retry is one slow one (AUTH_WAIT, 10 min)
+import assert from 'node:assert';
+const ls = {}; globalThis.localStorage = { getItem: k => ls[k] ?? null, setItem: (k, v) => { ls[k] = String(v); }, removeItem: k => { delete ls[k]; } };
+const config = (await import('../src/config.js')).default;
+config.frameHome = Object.assign({}, config.frameHome, { live: 'http://fh.test' });
+const { watchEvents, AUTH_WAIT } = await import('../src/v10/live.js');
+let status = 401; const hits = [];
+globalThis.fetch = u => { hits.push(u); return Promise.resolve(/\?f=live$/.test(u) ? { ok: true, json: () => ({ k: 'test-only' }) } : { ok: status === 200, status, json: () => ({ last: 1, events: [] }) }); };
+const waits = []; const realST = setTimeout, realCT = clearTimeout;
+let next = null; globalThis.setTimeout = (f, ms) => { if (ms !== 30e3) { waits.push(ms); next = f; } return 1; }; globalThis.clearTimeout = () => {};
+const tick = () => new Promise(r => realST(r, 5));
+const stop = watchEvents(() => {});
+for (let i = 0; i < 5; i++) await tick();
+assert.equal(AUTH_WAIT, 600e3);
+assert.deepEqual(waits, [AUTH_WAIT], '401 -> one 10 min wait, no fast retry');
+assert.equal(hits.filter(u => u.includes('/live/events')).length, 1, 'exactly one events request before the wait');
+status = 503; next(); for (let i = 0; i < 5; i++) await tick();
+assert.equal(waits[1], 5e3, 'after the slow retry a 503 uses the normal backoff');
+assert.equal(hits.filter(u => /\?f=live$/.test(u)).length, 2, 'the key is re-read from the bridge after a 401');
+stop(); globalThis.setTimeout = realST; globalThis.clearTimeout = realCT;
+console.log('v10-auth ok');

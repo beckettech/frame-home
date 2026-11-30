@@ -1,0 +1,50 @@
+// v11 cam-room: no top bar on the front-door pop-up; Offline only when door + Frame Home + calendar fail.
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+const src = (p) => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
+const dash = src('src/v10/dash.js');
+const css = src('src/v10/v10.css');
+const pastel = src('src/v10/pastel.css');
+const live = src('src/v10/live.js');
+const off = src('src/lib/offline.js');
+
+assert.match(css, /body #doorpop \.dph\{[^}]*height:auto/, 'header is not an 84px top bar');
+assert.match(css, /body #doorpop \.dph\{[^}]*pointer-events:none/, 'header column is not a hidden tap target');
+assert.match(css, /body #doorpop \.dph\{[^}]*flex-direction:column/, 'title and badge stack in the left gutter');
+assert.match(css, /body #doorpop \.dpv\{[^}]*left:0;top:0;right:0;bottom:0/, 'video fills the stage above the dock');
+assert.match(css, /body #doorpop \.dpx\{right:16px;top:16px\}/, 'Close sits in the right gutter');
+assert.match(css, /body #doorpop \.dpx\{[^}]*width:72px;height:72px/, 'Close stays a 72px target');
+assert.match(css, /body #doorpop \.dpz\{position:absolute;left:16px;bottom:16px\}/, 'zoom hint sits in the left gutter, not over the doorway');
+assert.match(css, /body #doorpop \.dpr\{position:absolute;right:16px;top:100px/, 'Refresh sits under Close on the right edge');
+assert.match(css, /body #doorpop\[data-mode=offline\] \.dpo b:after\{content:'Camera offline'\}/);
+assert.match(css, /body #doorpop \.dpo b:after\{content:'Connecting…'\}/);
+assert.match(css, /body #doorpop \.dpx:focus-visible\{outline:3px solid/);
+assert.match(pastel, /body\.hy #doorpop \.dph\{background:none/);
+assert.match(dash, /id="dpm">Connecting…/, 'first badge is Connecting…');
+assert.match(dash, /m === 'live' \? 'Live' : m === 'connecting' \? 'Connecting…' : m === 'offline' \? 'Camera offline'/, 'mode labels unchanged');
+assert.match(dash, /zoomer\(d\.querySelector\('\.dpv'\), \$\('dpimg'\), function \(\) \{ bell\.close\(\); \}, doorZoom\)/, 'HD-on-zoom still wired');
+assert.match(dash, /var want = z > 1\.15/);
+assert.match(live, /markFailed\('fh'/, 'Frame Home HTTP reports for the Offline vote');
+assert.match(live, /markFailed\('door'/, 'door snapshots report for the Offline vote');
+assert.match(off, /n >= 2 && bad === n/, 'two core groups must fail before Offline');
+assert.match(off, /coreOf/, 'weather and HA are not core sources');
+
+const { markFailed, isOffline } = await import('../src/lib/offline.js');
+assert.equal(isOffline(), false, 'nothing reported: not offline');
+markFailed('weather', true);
+assert.equal(isOffline(), false, 'weather alone is never Offline');
+markFailed('cal0', true);
+assert.equal(isOffline(), false, 'weather + calendar alone is not Offline');
+markFailed('door', true);
+assert.equal(isOffline(), true, 'calendar + door failing (no Frame Home report) is Offline');
+markFailed('fh', false);
+assert.equal(isOffline(), false, 'a working Frame Home call clears Offline');
+markFailed('fh', true);
+assert.equal(isOffline(), true, 'calendar + door + Frame Home failing is Offline');
+markFailed('door', false);
+assert.equal(isOffline(), false, 'a working door snapshot clears Offline');
+markFailed('ha', true);
+assert.equal(isOffline(), false, 'HA failing does not keep the pill on while the door works');
+markFailed('weather', null); markFailed('cal0', false); markFailed('door', false); markFailed('fh', false); markFailed('ha', null);
+
+console.log('v11-cam-room ok');

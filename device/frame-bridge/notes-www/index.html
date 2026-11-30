@@ -1,0 +1,34 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Love note</title>
+<style>
+body{font-family:-apple-system,system-ui,sans-serif;background:#fbeeed;color:#3a2a2e;margin:0;padding:22px;max-width:520px;margin:auto}
+h1{font-weight:500;font-size:26px}.heart{color:#c2506c}
+.chips{display:flex;gap:10px;margin:14px 0}.chips button{flex:1;padding:12px;border-radius:14px;border:2px solid #e8c9cf;background:#fff;font-size:17px}
+.chips button.on{background:#c2506c;color:#fff;border-color:#c2506c}
+textarea,input{width:100%;box-sizing:border-box;font-size:18px;padding:12px;border-radius:14px;border:2px solid #e8c9cf;background:#fff;margin:6px 0}
+textarea{height:130px}.send{width:100%;padding:16px;font-size:20px;border:0;border-radius:16px;background:#c2506c;color:#fff;margin-top:8px}
+#m{margin-top:14px;font-size:17px;min-height:24px}small{color:#8a7479}
+</style></head><body>
+<h1><span class="heart">&#9829;</span> Leave a note on the frame</h1>
+<div class="chips"><button id="b1" type="button">Alex</button><button id="b2" type="button">Sam</button></div>
+<textarea id="t" maxlength="280" placeholder="Write something sweet..."></textarea>
+<input id="p" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN">
+<button class="send" id="s" type="button">Send &#9829;</button>
+<div id="m"></div><small id="c">280</small>
+<script>
+var from=localStorage.getItem('from')||'Alex',p=document.getElementById('p'),t=document.getElementById('t');
+p.value=localStorage.getItem('pin')||'';
+function pick(n){from=n;localStorage.setItem('from',n);b1.className=n=='Alex'?'on':'';b2.className=n=='Sam'?'on':''}
+pick(from);b1.onclick=function(){pick('Alex')};b2.onclick=function(){pick('Sam')};
+t.oninput=function(){c.textContent=280-t.value.length};
+s.onclick=function(){
+  if(!t.value.trim()){m.textContent='Write a note first.';return}
+  s.disabled=true;m.textContent='Sending...';
+  var body='pin='+encodeURIComponent(p.value)+'&from='+encodeURIComponent(from)+'&text='+encodeURIComponent(t.value);
+  fetch('/cgi-bin/note',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:body})
+  .then(function(r){return r.json()}).then(function(j){
+    m.textContent=j.ok?'Sent! It will show on the frame in a few seconds. \u2665':j.msg;
+    if(j.ok){t.value='';c.textContent=280;localStorage.setItem('pin',p.value)}
+  }).catch(function(){m.textContent='Could not reach the frame. Are you on home Wi-Fi?'}).then(function(){s.disabled=false});
+};
+</script></body></html>

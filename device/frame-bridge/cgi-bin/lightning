@@ -1,0 +1,22 @@
+#!/system/bin/sh
+# busybox httpd CGI: GET /cgi-bin/lightning -> recent strikes JSON. PocketWorld relays Blitzortung; no key, no query.
+# The WebView's TLS roots cannot fetch https (same as cgi-bin/weather); fota can. Cached 3 min. Failures stay quiet upstream.
+# Android 6 toybox: no wget/curl, sed ignores -n, `head -c` fails -> no sed, no head, no wget.
+B=${BRIDGE_DIR:-/data/local/frame-bridge}; D=$B/lightning; mkdir -p "$D"
+hdr() { printf 'Status: %s\r\nContent-Type: %s\r\nCache-Control: no-store\r\nAccess-Control-Allow-Origin: *\r\nAccess-Control-Allow-Private-Network: true\r\nAccess-Control-Expose-Headers: X-Stale\r\n'"${3:+X-Stale: 1\\r\\n}"'\r\n' "$1" "$2"; }
+if [ -z "$OTA_DNS" ] && command -v getprop >/dev/null 2>&1; then
+  for _p in net.dns3 net.dns4 net.dns1 net.dns2; do _v=$(getprop $_p); [ -n "$_v" ] && OTA_DNS="${OTA_DNS:+$OTA_DNS,}$_v"; done
+fi
+export OTA_DNS=${OTA_DNS:-1.1.1.1}
+fetch() { # <url> <out> <seconds>
+  if [ -n "$FETCH_CMD" ]; then $FETCH_CMD "$1" > "$2" 2>/dev/null
+  elif command -v curl >/dev/null 2>&1; then curl -sSL --max-time "$3" -o "$2" "$1" 2>/dev/null
+  else "$B/ota/fota" fetch -ca "$B/ota/cacert.pem" -timeout "$3" "$1" "$2" >/dev/null 2>&1; fi
+}
+age() { m=$(stat -c %Y "$1" 2>/dev/null) && [ -n "$m" ] || return 1; echo $(( $(date +%s) - m )); }
+old() { a=$(age "$1") || return 0; [ "$a" -lt 0 ] || [ "$a" -gt "$2" ]; }
+F=$D/strikes.json; S=
+if [ ! -s "$F" ] || old "$F" 180; then
+  if fetch "https://pocketworld.org/api/lightning" "$F.tmp" 12 && grep -q '"strikes"' "$F.tmp" 2>/dev/null; then mv "$F.tmp" "$F"; else rm -f "$F.tmp"; S=1; fi
+fi
+if [ -s "$F" ]; then hdr "200 OK" "application/json" "$S"; cat "$F"; else hdr "502 Bad Gateway" text/plain; echo "lightning fetch failed"; fi

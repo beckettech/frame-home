@@ -1,0 +1,5 @@
+# One public iCloud calendar URL per line (webcal:// or https://). Order = index used by the page (src/config.js calendars[i]).
+# Blank lines and lines starting with # are ignored.
+# TREAT EACH URL AS A PASSWORD: anyone with the link can read the calendar. Do not commit the real file; do not paste it in chat.
+# webcal://p00-caldav.icloud.com/published/2/REPLACE_WITH_YOUR_LINK
+# webcal://p00-caldav.icloud.com/published/2/REPLACE_WITH_YOUR_SECOND_LINK

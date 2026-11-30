@@ -1,0 +1,21 @@
+{
+  "name": "frame-home",
+  "private": true,
+  "version": "0.2.0",
+  "type": "module",
+  "scripts": {
+    "dev": "VITE_DEMO=1 vite --host 127.0.0.1 --port 5173",
+    "dev:live": "vite --host 127.0.0.1 --port 5173",
+    "build": "vite build",
+    "build:demo": "VITE_DEMO=1 vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4173",
+    "test": "node --test tests/*.test.mjs",
+    "test:lightning": "npm --prefix lightning-proxy test",
+    "test:server": "sh tools/test-server.sh",
+    "bundle": "sh tools/frame-bundle.sh"
+  },
+  "devDependencies": {
+    "vite": "^5.4.0",
+    "terser": "^5.31.0"
+  }
+}

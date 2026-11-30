@@ -1,0 +1,11 @@
+#!/system/bin/sh
+# busybox httpd CGI: GET /cgi-bin/wifi -> Wi-Fi status for the dashboard Settings tile, text/plain key=value lines.
+# Prints ONLY whitelisted keys (ssid, wpa_state, ip_address from `wpa_cli status`; RSSI from `signal_poll`).
+# Never prints psk/passphrase/network config: `wpa_cli status` does not report them and every other line is dropped.
+hdr() { printf 'Status: %s\r\nContent-Type: text/plain; charset=utf-8\r\nCache-Control: no-store\r\nAccess-Control-Allow-Origin: *\r\nAccess-Control-Allow-Private-Network: true\r\n\r\n' "$1"; }
+W=${WPA_CLI:-wpa_cli}; I=${WIFI_IF:-wlan0}
+command -v "$W" >/dev/null 2>&1 || { hdr "503 Service Unavailable"; printf 'wpa_state=UNKNOWN\n'; exit 0; }
+hdr "200 OK"
+{ $W -i "$I" status 2>/dev/null; $W -i "$I" signal_poll 2>/dev/null; } | while IFS= read -r l; do
+  case "$l" in ssid=*|wpa_state=*|ip_address=*|RSSI=*) printf '%s\n' "$l";; esac
+done

@@ -1,0 +1,25 @@
+// The album grid never opens a full-screen photo view: no idle timer, no boot hook, no swipe past page 1.
+import assert from 'node:assert';
+import { readFileSync } from 'node:fs';
+const idle = readFileSync(new URL('../src/lib/idle.js', import.meta.url), 'utf8');
+const dash = readFileSync(new URL('../src/v10/dash.js', import.meta.url), 'utf8');
+const app = readFileSync(new URL('../src/apps/photo.js', import.meta.url), 'utf8');
+const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const more = readFileSync(new URL('../src/v10/more.js', import.meta.url), 'utf8');
+assert(!/showIdle|openPhotoView|hideIdle|initIdle/.test(idle), 'idle.js has no photo view');
+assert(!/showIdle|openPhotoView/.test(dash), 'dash does not open a photo view');
+assert(!/openPhotoView/.test(app) && /class="pgrid"/.test(app), 'Photos mounts the album grid');
+assert(!/id="idle"|id="ssn"|data-ss=/.test(html), 'no screensaver markup');
+assert(!/ssdim/.test(more) && !/setSsDim/.test(dash), 'no screensaver dim slider');
+assert(/'bright', 'Dim', 'Bright'\)/.test(more) && /setManualLevel\(/.test(dash), 'the brightness slider is still there');
+const P = await import('../src/lib/photo.js');
+const sets = P.albumSets(['p-a.jpg', 'ss-b.jpg', 'p-c.jpg']);
+assert.deepEqual(sets.map(s => s.id), ['album']);
+assert.equal(P.pickAlbum(sets, 'album').names.join(), 'p-a.jpg,p-c.jpg');
+assert.equal(P.pickAlbum(sets, 'missing').id, 'album');
+const mem = {};
+globalThis.localStorage = { getItem: k => (k in mem ? mem[k] : null), setItem: (k, v) => { mem[k] = String(v); }, removeItem: k => { delete mem[k]; } };
+const { save, store } = await import('../src/lib/util.js');
+save(P.ALBUM_KEY, 'album');
+assert.equal(store(P.ALBUM_KEY, ''), 'album', 'album survives a reload');
+console.log('v11-photos-manual: ok');

@@ -1,0 +1,117 @@
+version: "3.7"
+
+services:
+  # One-shot: install the hash-pinned Pillow wheel into its own folder. Only this container can write it;
+  # web mounts it read-only, so the app can never rewrite its own imports.
+  deps:
+    image: python:3.13-slim@sha256:2d44738ebf4ce5f63b9d9ea871e9c7cfdc0426f7b0c97cac915fd88ded1d86bb
+    user: "1000:1000"
+    init: true
+    restart: "no"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    # Never fails the install: a pip failure is logged with its reason and the app runs without Pillow (no new
+    # photos or door snapshots). Runs again on every app start, so a fixed cause loads Pillow after a restart.
+    # (Block scalar: in a plain YAML scalar ":all: " made this item a mapping and compose rejected the file.)
+    command:
+      - sh
+      - -c
+      - |
+        if PYTHONPATH=/pylib python3 -c "import PIL, imageio_ffmpeg; imageio_ffmpeg.get_ffmpeg_exe()" 2>/dev/null; then echo "deps: Pillow + ffmpeg ok"; exit 0; fi
+        echo "deps: installing Pillow and ffmpeg into /pylib as uid $$(id -u)"
+        pip install --no-cache-dir --disable-pip-version-check --retries 1 --timeout 20 --upgrade --only-binary=:all: --require-hashes --target /pylib -r /app/requirements.txt
+        rc=$$?
+        if [ $$rc -eq 0 ]; then echo "deps: Pillow + ffmpeg installed"; else echo "deps: pip FAILED (exit $$rc, reason in the pip lines above); Frame Home starts without new packages"; fi
+        exit 0
+    environment:
+      HOME: /tmp
+      PYTHONDONTWRITEBYTECODE: "1"
+    volumes:
+      - ${APP_DATA_DIR}/hooks:/app:ro
+      - ${APP_DATA_DIR}/pylib:/pylib
+
+  web:
+    image: python:3.13-slim@sha256:2d44738ebf4ce5f63b9d9ea871e9c7cfdc0426f7b0c97cac915fd88ded1d86bb
+    user: "1000:1000"
+    init: true
+    restart: on-failure
+    depends_on:
+      deps:
+        condition: service_completed_successfully
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    # Host network (no app_proxy): the frame reaches this host on port 8706, and optional
+    # read-only hub checks use 127.0.0.1:8703. LAN only: no public path, no tunnel.
+    network_mode: host
+    command: ["python3", "-u", "/app/app.py"]
+    environment:
+      FRAME_HOME_HOST: "0.0.0.0"
+      FRAME_HOME_PORT: "8706"
+      FRAME_HOME_DATA: /data
+      # If a local ingress proxy connects from 127.0.0.1 with no forwarding headers, treat it as on-LAN.
+      # Requests that arrive with Tailscale-Funnel-Request or X-Forwarded-For stay refused.
+      # Do not port-forward 8706 or publish it on the internet.
+      FRAME_HOME_TRUST_LOOPBACK: "1"
+      # No sign-in at home/tailnet: a LAN client is Sam, Alex if its IP is in data/alex-devices, or whoever the hidden
+      # picker (tap the name 5 times) chose on that device. Alex-only settings stay Alex-only; "0" brings pairing back.
+      FRAME_HOME_OPEN: "1"
+      HUB_URL: http://127.0.0.1:8703   # optional read-only /adb/devices; off until data/hub.token exists
+      # Home Assistant on the same host (port 8123) is reached over loopback. Off until data/ha.token is set in Setup.
+      HA_URL: http://127.0.0.1:8123
+      HA_CAMERA: ""    # empty = first camera.*_fluent (the sub stream) in HA
+      HA_VISITOR: ""   # empty = first binary_sensor.*_visitor (the doorbell button) in HA
+      HA_MOTION: ""    # empty = same-prefix *_motion / *_person / *_vehicle / *_pet / *_animal; else comma list
+      HA_MOTION_COOLDOWN: "60"  # seconds; no motion event within this of the last motion or ring (clamped 10–600)
+      HA_BLINK: ""     # empty = Blink cams by brand/attribution; else comma list of camera ids
+      HA_BLINK_WIRED: ""  # optional comma list of plugged-in Blink ids; empty = none
+      HA_DRIVEWAY_MOTION: "binary_sensor.driveway_motion"  # Driveway Blink motion -> camera/driveway_motion on /live/events (empty = off)
+      HA_DRIVEWAY_CAMERA: "driveway"  # its /cameras.json id, for the event's snapshot path
+      BLINK_REFRESH_AFTER: "8"  # seconds after a wake to ask HA (homeassistant.update_entity) for the new still; 0 = off
+      CAM_CACHE_SECONDS: "10"  # snapshot cache so battery cams aren't hammered (clamped 5–300)
+      # 0.5.3 HD doorbell: TV restream login (two lines, user then pass) from the ro bind below. Never logged.
+      TV_LOGIN_FILE: /run/tv-login/tv-rtsp.login
+      DOORBELL_RTSP_HOST: "127.0.0.1"   # local restream; never point this at the doorbell itself
+      DOORBELL_RTSP_PORT: "8554"
+      DOORBELL_RTSP_PATH: "doorbell"
+      PYTHONPATH: /pylib
+      PYTHONDONTWRITEBYTECODE: "1"
+      HOME: /data
+    volumes:
+      # Code lives in hooks/. On Umbrel, updates re-copy hooks/ but never data/.
+      - ${APP_DATA_DIR}/hooks:/app:ro
+      # Alex writes the secrets here himself (never in the repo, never logged):
+      #   frame.key    the frame's ?k= key: made by the app on first start (0600), sent with Setup > Send key to frame
+      #   alex-devices optional, one IP per line (0600): those clients open as Alex. Do not list 127.0.0.1.
+      #   albums.json  shared album links (0600): set the default one on the Photos tab; an old album.token moves in as "Family"
+      #   devices.json paired phones (0600, sha256 of each device cookie only). Phones ask on the app, Alex approves in
+      #                Setup > Devices; the first Alex phone pairs from the LAN with the setup code from the log. Alex's last device can't be
+      #                unpaired in the app. If devices.json is corrupt nobody gets in until unpair-all (moves it to devices.json.bad). Recovery:
+      #                python3 /app/app.py list-devices | unpair-all, then pair Alex's phone again
+      #   (0.2.x users and sessions.json are deleted on start: there is no password login any more)
+      #   hub.token    bek-adb-hub bearer (optional)
+      #   ha.token     Home Assistant long-lived token (0600), pasted in Setup > Doorbell; never shown again or sent to the frame
+      #   live.key     lane-B key for /live/* (16+ chars, different from frame.key; made here on first start if missing/empty, 0600); the frame sync copies it to $B/data/live.json
+      #   home.json    {"lat":..,"lon":..} (Setup > Location writes it, 0600) for weather/alerts/lightning (or FRAME_HOME_LAT + FRAME_HOME_LON); no default place: missing -> "Set your location in Setup"
+      #   default-album.url optional iCloud shared-album link (one line, 0600): becomes the default album on start (else the first album)
+      #   calendar.url the iCloud public calendar link (webcal:// or https://, one line, 0600); polled every 15 min, expanded here
+      # The app writes photos/, settings.json (+ settings.good.json), commands.json, beat.json, audit.log,
+      # cache/ (last good weather/NWS/calendar, shaped only) here. You may add countdowns.json ([..] or {"countdowns":[..]}).
+      # Phone writes (0600): local-events.json, notes.json (+ .good.json each), store.rev, and reolink.json (door camera,
+      # set from Setup; RFC1918 host only, password never sent back).
+      # pylib/ is written only by the deps service (hash-pinned Pillow); web sees it read-only.
+      - ${APP_DATA_DIR}/data:/data
+      - ${APP_DATA_DIR}/pylib:/pylib:ro
+      # TV restream login for /doorbell/live (two lines, user then pass, 0600). Bind the tv-login
+      # directory (not the file) so a missing file cannot become a Docker-created directory at
+      # the login path. Bind your own tv-login directory here if you run a restream helper.
+      # - /path/to/tv-login/:/run/tv-login:ro

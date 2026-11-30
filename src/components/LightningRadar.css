@@ -1,0 +1,27 @@
+/* Lightning radar popup. WebView 106 safe: no oklch/color-mix/nesting/:has. Uses the app theme variables. */
+/* #lightning hangs off <body>, outside #lg.legacy where the theme variables live (style.css :root is scoped to .legacy): give it its own */
+#lightning{--surface:#fff7f4;--row:#fcf3f2;--fg:#3b2430;--muted:rgba(59,36,48,.72);--line:rgba(59,36,48,.12)}
+html[data-theme=dark] #lightning{--surface:#1c1925;--row:#181520;--fg:#e8e2ec;--muted:rgba(232,226,236,.68);--line:rgba(255,255,255,.12)}
+#lightning{position:fixed;top:0;left:0;width:1280px;height:800px;z-index:98;background:var(--surface);color:var(--fg);display:flex;flex-direction:column}
+#lightning.lt-hidden{display:none}
+#lightning .lt-top{height:84px;padding:12px 36px 0;box-sizing:border-box;display:flex;align-items:baseline;gap:24px}
+#lightning h1{font-size:40px;font-weight:700;margin:0;color:var(--fg)}
+#lightning .lt-bolt{color:#e0a800;margin-right:10px;display:inline-block;vertical-align:-.08em}
+html:not([data-theme=dark]) #lightning .lt-bolt{color:#a87d00}
+#lightning .lt-sub{font-size:20px;color:var(--muted)}
+#lightning .lt-map{position:relative;width:1280px;height:640px;overflow:hidden;background:var(--row);border-top:2px solid var(--line);border-bottom:2px solid var(--line)}
+#lightning .lt-layer{position:absolute;top:0;left:0;width:1280px;height:640px}
+#lightning .lt-layer img{position:absolute;display:block;max-width:none;max-height:none;border-radius:0}
+#lightning .lt-radar .lt-frame{opacity:0;position:absolute;top:0;left:0;width:1280px;height:640px}
+#lightning .lt-radar .lt-frame.on{opacity:.7}
+#lightning canvas.lt-dots{position:absolute;top:0;left:0}
+#lightning .lt-attr{position:absolute;right:8px;bottom:6px;font-size:12px;background:rgba(255,255,255,.8);color:#333;padding:2px 6px;border-radius:4px}
+#lightning .lt-time{position:absolute;left:14px;top:12px;font-size:20px;font-weight:600;background:var(--surface);color:var(--fg);padding:6px 14px;border-radius:14px;opacity:.92}
+#lightning .lt-bot{height:74px;padding:0 36px;display:flex;align-items:center;gap:22px;font-size:19px;color:var(--fg)}
+#lightning .lt-legend{display:flex;align-items:center;gap:18px;flex:1}
+#lightning .lt-key{display:flex;align-items:center;gap:7px}
+#lightning .lt-dot{display:inline-block;width:16px;height:16px;border-radius:50%;border:2px solid #000}
+#lightning .lt-ringkey{display:inline-block;width:22px;height:22px;border-radius:50%;border:3px solid var(--accent);box-sizing:border-box}
+#lightning .lt-note{color:var(--muted);font-size:17px}
+#lightning .lt-count{color:var(--muted);font-size:17px}
+#lightning .lt-dismiss{font-size:26px;padding:12px 56px;border-radius:40px;border:0;background:var(--accent);color:#fff}
