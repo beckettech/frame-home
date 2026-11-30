@@ -237,14 +237,6 @@ class UrlAndLogin(unittest.TestCase):
             self.assertNotIn(USER, restream._api_url())
             self.assertNotIn(PW, restream._api_url())
 
-    @unittest.skip("bek-go2rtc is not part of this public tree")
-    def test_go2rtc_compose_keeps_api_inside_the_container(self):
-        compose = (Path(__file__).resolve().parents[1].parent / "bek-go2rtc" / "docker-compose.yml").read_text()
-        self.assertIn('"8554:8554"', compose)
-        self.assertNotIn("1984:1984", compose)
-        self.assertNotIn("1984:", compose)
-
-
 class Pump(unittest.TestCase):
     def setUp(self):
         restream.reset()

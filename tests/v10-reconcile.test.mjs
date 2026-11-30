@@ -13,7 +13,7 @@ const { parseToday, pickCountdown, oldData } = await import('../src/v10/feed.js'
 const { normalize } = await import('../src/lib/countdowns.js');
 const T = +new Date(2026, 9, 28, 19, 0);
 
-// ---- sound: bek-frame-home live.py sounds() field names - `chime` plays normally, `quiet` inside quiet hours
+// ---- sound: Frame Home live.py sounds() field names - `chime` plays normally, `quiet` inside quiet hours
 assert.deepEqual(sound({ type: 'door', kind: 'ring', chime: 'door', quiet: 'soft' }), { chime: 'door' }, 'door: door chime');
 assert.deepEqual(sound({ type: 'door', kind: 'ring', chime: 'door', quiet: 'soft' }, true), { chime: 'soft' }, 'door in quiet hours: soft');
 assert.deepEqual(sound({ type: 'lightning', kind: 'near', mi: 6, chime: 'lightning', quiet: 'none' }), { chime: 'lightning' });

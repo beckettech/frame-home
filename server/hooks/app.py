@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Frame Home: the LAN phone app for the home frame (Umbrel app bek-frame-home, port 8706).
+"""Frame Home: the LAN phone app for the home frame (Umbrel app frame-home, port 8706).
 
 Two route groups, split hard:
   frame  GET /photos/list, /photos/<name>, /frame/settings.json, /frame/today.json, /frame/commands, /frame/beat   ?k=<data/frame.key>

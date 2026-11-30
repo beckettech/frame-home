@@ -98,7 +98,7 @@ services:
       #                unpaired in the app. If devices.json is corrupt nobody gets in until unpair-all (moves it to devices.json.bad). Recovery:
       #                python3 /app/app.py list-devices | unpair-all, then pair Alex's phone again
       #   (0.2.x users and sessions.json are deleted on start: there is no password login any more)
-      #   hub.token    bek-adb-hub bearer (optional)
+      #   hub.token    local ADB hub bearer (optional)
       #   ha.token     Home Assistant long-lived token (0600), pasted in Setup > Doorbell; never shown again or sent to the frame
       #   live.key     lane-B key for /live/* (16+ chars, different from frame.key; made here on first start if missing/empty, 0600); the frame sync copies it to $B/data/live.json
       #   home.json    {"lat":..,"lon":..} (Setup > Location writes it, 0600) for weather/alerts/lightning (or FRAME_HOME_LAT + FRAME_HOME_LON); no default place: missing -> "Set your location in Setup"

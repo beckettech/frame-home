@@ -1,5 +1,5 @@
 // Frame Home lane-B events -> banner plan (pure, ES5-style). Server reconcile Oct 28: types door | lightning | info,
-// kinds person | ring | package | near | clear | test. Field names follow bek-frame-home hooks/live.py sounds():
+// kinds person | ring | package | near | clear | test. Field names follow Frame Home hooks/live.py sounds():
 // `chime` = the chime to play normally, `quiet` = the chime to play inside quiet hours (names door | lightning | soft | none).
 // The frame decides whether it is quiet hours (settings quiet {start,end}); alerts.chime / volume stay in chime.js.
 var NEAR_GAP = 30 * 60e3; // a restarted server can repeat 'near' mid-storm: one banner per storm until 'clear'
