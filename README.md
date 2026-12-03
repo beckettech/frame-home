@@ -83,6 +83,10 @@ For a real install, leave `FRAME_HOME_DEMO` unset and add, under the data direct
 
 `python3 -m unittest discover -s server/hooks -p 'test_*.py'` (or `npm run test:server`) runs the Frame Home tests.
 
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). To report a vulnerability, see [SECURITY.md](SECURITY.md).
+
 ## Licence
 
 MIT, see `LICENSE`. Third-party fonts, icons and generated art are listed in `NOTICE`. The dock and weather icons are a static MIT subset of Kubai Icons; the Kubai drawing skill is not included. The Frame Home logo in `assets/logo/` is original to this project.
