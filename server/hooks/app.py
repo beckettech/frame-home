@@ -471,7 +471,7 @@ def remove_legacy_auth():
 # random 256-bit token in the fh_d cookie; devices.json (0600) holds only its sha256, and that still says who it is.
 DEV_LOCK = threading.Lock()
 LAN_NETS = [ipaddress.ip_network(n) for n in ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "100.64.0.0/10", "fd7a:115c:a1e0::/48",
-                                                "fc00::/7", "fe80::/10")]  # + IPv6 ULA and link-local (umbrel.local over mDNS)
+                                                "fc00::/7", "fe80::/10")]  # + IPv6 ULA and link-local (example.local over mDNS)
 PROXY_HEADERS = ("Tailscale-Funnel-Request", "X-Forwarded-For", "Forwarded", "X-Real-IP")  # never public: anything proxied is refused
 
 

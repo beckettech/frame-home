@@ -51,9 +51,9 @@ test('battery cam: tile + open never wake; one tap wakes once, Waking… then th
       const u = r.url(), m = r.method();
       if (u.startsWith('http://127.0.0.1:' + srv.address().port + '/')) return r.continue();
       if (u.startsWith('http://127.0.0.1:8765/cgi-bin/data?f=live')) return r.respond({ status: 200, contentType: 'application/json', headers: cors, body: '{"k":"test-only-live_key_0001"}' });
-      if (!u.startsWith('http://192.168.0.10:8706/')) return r.respond({ status: 503, headers: cors, body: '' });
+      if (!u.startsWith('http://127.0.0.1:8706/')) return r.respond({ status: 503, headers: cors, body: '' });
       if (m === 'OPTIONS') return r.respond({ status: 204, headers: cors, body: '' });
-      const path = u.slice('http://192.168.0.10:8706'.length).split('?')[0];
+      const path = u.slice('http://127.0.0.1:8706'.length).split('?')[0];
       if (path === '/cameras.json') return r.respond({ status: 200, contentType: 'application/json', headers: cors, body: JSON.stringify(CAMS) });
       let mm = path.match(/^\/camera\/([a-z_]+)\/snapshot\.jpg$/); if (mm && m === 'GET') { snaps.push(mm[1]); return r.respond({ status: 200, contentType: 'image/jpeg', headers: cors, body: JPG }); }
       mm = path.match(/^\/camera\/([a-z_]+)\/wake$/); if (mm) { wakes.push([mm[1], m, r.headers()['x-live-key'] ? 'key' : 'nokey']); return r.respond({ status: 202, contentType: 'application/json', headers: cors, body: '{"wait":60}' }); }

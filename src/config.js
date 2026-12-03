@@ -40,7 +40,7 @@ export default {
 
   // Photos from self-hosted Immich. Leave url '' for gradient placeholders.
   immich: {
-    url: '',               // e.g. 'http://homeserver.local:2283' (no trailing slash)
+    url: '',               // e.g. 'http://example.local:2283' (no trailing slash)
     apiKey: '',            // create a key with only asset.read (+ album.read) permission
     album: 'favorites',    // an album id (uuid) or 'favorites'
     maxPhotos: 200,
@@ -89,7 +89,7 @@ export default {
   ],
 
   homeAssistant: {
-    url: '',     // e.g. 'ws://homeassistant.local:8123/api/websocket'
+    url: '',     // e.g. 'ws://example.local:8123/api/websocket'
     token: '',   // long-lived access token
     // Doorbell popup (Reolink via HA). Stays OFF until url+token above AND personSensor+camera here are set.
     // personSensor: the person-detected binary_sensor (Reolink integration: binary_sensor.<name>_person). camera: camera.<name>_fluent (or _clear).
@@ -97,7 +97,7 @@ export default {
       personSensor: '',      // e.g. 'binary_sensor.front_doorbell_person'
       camera: '',            // e.g. 'camera.front_doorbell_fluent'
       triggerState: 'on',
-      mjpegUrl: '',          // optional go2rtc MJPEG, e.g. http://ha.local:1984/api/stream.mjpeg?src=doorbell; default is HA's camera proxy stream
+      mjpegUrl: '',          // optional go2rtc MJPEG, e.g. http://example.local:1984/api/stream.mjpeg?src=doorbell; default is HA's camera proxy stream
       snapshotUrl: '',       // optional fixed snapshot URL; default is HA's camera proxy
       refreshMs: 1000,       // snapshot loop interval (used if the MJPEG stream fails)
       dismissSeconds: 30, cooldownSeconds: 10, title: 'Someone is at the door',

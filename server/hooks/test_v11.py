@@ -332,7 +332,7 @@ class Push(V11):
         errs = []
         def go(i):
             try:
-                for _ in range(20): door.save("10.255.255.20", "frame", "pw%d" % i)
+                for _ in range(20): door.save("10.0.0.11", "frame", "pw%d" % i)
             except Exception as e: errs.append(e)
         ts = [threading.Thread(target=go, args=(i,)) for i in range(6)]
         for t in ts: t.start()
@@ -551,7 +551,7 @@ class Door(V11):
         super().setUp(); FakeCam.S.clear(); FakeCam.S.update(pw=self.PW, logins=0, snaps=0, visitor=0, token=None, jpg=self.jpg, urls=[], bodies=[])
 
     def lk(self, path): return self.req(path, headers={"X-Live-Key": LK})
-    def configure(self): self.assertEqual(self.post("/api/door/secret", {"host": "10.255.255.20", "user": "frame", "password": self.PW})[0], 200); app.WRITE_LAST.clear()
+    def configure(self): self.assertEqual(self.post("/api/door/secret", {"host": "10.0.0.11", "user": "frame", "password": self.PW})[0], 200); app.WRITE_LAST.clear()
 
     def test_not_configured(self):
         self.assertEqual(self.j(self.req("/api/door", headers=self.ck)), (200, {"configured": False, "host": None, "user": None, "ok": None, "err": None}))
@@ -561,14 +561,14 @@ class Door(V11):
         door.poll(); self.assertEqual(FakeCam.S["urls"], [])  # nothing touches the network while off
 
     def test_secret_validation(self):
-        for host in ("8.8.8.8", "10.255.255.20:80", "cam.local", "http://10.255.255.20", "127.0.0.1", "169.254.1.1", "172.32.0.1", "010.1.0.1", "", None):
+        for host in ("8.8.8.8", "10.0.0.11:80", "example.local", "http://10.0.0.11", "127.0.0.1", "169.254.100.1", "172.32.0.1", "010.0.0.1", "", None):
             self.assertEqual(self.j(self.post("/api/door/secret", {"host": host, "user": "frame", "password": "x"})), (400, {"error": "invalid", "field": "host"}), host)
-        for good in ("192.168.1.9", "172.16.0.1", "172.31.255.254"): door.check(good, "frame", "x")
-        self.assertEqual(self.post("/api/door/secret", {"host": "192.168.0.12", "user": "a b", "password": "x"})[0], 400)
-        self.assertEqual(self.post("/api/door/secret", {"host": "192.168.0.12", "user": "frame", "password": ""})[0], 400)
+        for good in ("192.168.100.23", "172.16.100.2", "172.16.100.5"): door.check(good, "frame", "x")
+        self.assertEqual(self.post("/api/door/secret", {"host": "192.168.100.12", "user": "a b", "password": "x"})[0], 400)
+        self.assertEqual(self.post("/api/door/secret", {"host": "192.168.100.12", "user": "frame", "password": ""})[0], 400)
         self.assertFalse(os.path.exists(door.path()))
-        st, r = self.j(self.post("/api/door/secret", {"host": "10.255.255.20", "user": "frame", "password": self.PW}))
-        self.assertEqual((st, r["configured"], r["host"], r["user"]), (200, True, "10.255.255.20", "frame"))
+        st, r = self.j(self.post("/api/door/secret", {"host": "10.0.0.11", "user": "frame", "password": self.PW}))
+        self.assertEqual((st, r["configured"], r["host"], r["user"]), (200, True, "10.0.0.11", "frame"))
         self.assertEqual(oct(os.stat(door.path()).st_mode & 0o777), "0o600")
         app.WRITE_LAST.clear()
         self.assertEqual(self.j(self.post("/api/door/secret", {"clear": True}))[1]["configured"], False); self.assertFalse(os.path.exists(door.path()))
@@ -626,7 +626,7 @@ class Door(V11):
 
     def test_login_backoff(self):  # B4: a wrong password logged in every second (15 in 15 s) and would lock a real camera
         FakeCam.S["pw"] = "other"
-        st, r = self.j(self.post("/api/door/secret", {"host": "10.255.255.20", "user": "frame", "password": self.PW})); app.WRITE_LAST.clear()
+        st, r = self.j(self.post("/api/door/secret", {"host": "10.0.0.11", "user": "frame", "password": self.PW})); app.WRITE_LAST.clear()
         self.assertEqual((st, r["configured"], r["ok"], r["err"]), (200, True, False, "login failed")); self.assertTrue(os.path.exists(door.path()))
         self.assertEqual(FakeCam.S["logins"], 1)  # the save tried once
         t0 = time.time()
@@ -638,10 +638,10 @@ class Door(V11):
         b = door.CAM.lanes["login"]; self.assertEqual(b[0], 40)
         b[0], b[1] = 600, 0; door.poll(); self.assertEqual(b[0], 600)
         # re-saving the same wrong password doesn't reset the backoff; the right one does, and logs in
-        self.assertEqual(self.j(self.post("/api/door/secret", {"host": "10.255.255.20", "user": "frame", "password": self.PW}))[1]["err"], "login failed")
+        self.assertEqual(self.j(self.post("/api/door/secret", {"host": "10.0.0.11", "user": "frame", "password": self.PW}))[1]["err"], "login failed")
         app.WRITE_LAST.clear(); self.assertEqual(FakeCam.S["logins"], 5)
         FakeCam.S["pw"] = "right-one"
-        r = self.j(self.post("/api/door/secret", {"host": "10.255.255.20", "user": "frame", "password": "right-one"}))[1]
+        r = self.j(self.post("/api/door/secret", {"host": "10.0.0.11", "user": "frame", "password": "right-one"}))[1]
         self.assertEqual((r["ok"], r["err"], door.CAM.lanes["login"][0]), (True, None, 0))
 
     def cmds(self, cmd): return sum(1 for u in FakeCam.S["urls"] if ("cmd=%s&" % cmd) in u + "&")
@@ -660,21 +660,21 @@ class Door(V11):
 
     def test_login_net_failures_back_off(self):  # M2: dropped Logins gave 91 in 30 s, 6 s-late replies 14 in 65 s
         FakeCam.S["login"] = "drop"
-        r = self.j(self.post("/api/door/secret", {"host": "10.255.255.20", "user": "frame", "password": self.PW}))[1]; app.WRITE_LAST.clear()
+        r = self.j(self.post("/api/door/secret", {"host": "10.0.0.11", "user": "frame", "password": self.PW}))[1]; app.WRITE_LAST.clear()
         self.assertEqual((r["ok"], r["err"], door.CAM.err), (False, "login failed", "net"))
         for _ in range(15): door.poll(); door.CAM.tried = 0; self.lk("/live/door.jpg?live=1")
         self.assertEqual(self.cmds("Login"), 1)
         FakeCam.S["login"] = "slow"
         with mock.patch.object(door, "TIMEOUT", 0.3):
-            r = self.j(self.post("/api/door/secret", {"host": "10.255.255.20", "user": "frame", "password": "second-pw"}))[1]; app.WRITE_LAST.clear()
+            r = self.j(self.post("/api/door/secret", {"host": "10.0.0.11", "user": "frame", "password": "second-pw"}))[1]; app.WRITE_LAST.clear()
             self.assertEqual(r["err"], "login failed")  # new credentials: tried once despite the backoff
             for _ in range(5): door.poll(); door.CAM.tried = 0; self.lk("/live/door.jpg?live=1")
         self.assertEqual(self.cmds("Login"), 2); self.assertEqual(door.CAM.lanes["login"][0], 5)
 
     def test_stale_login_failure_doesnt_poison_save(self):  # a poll's late failure with the old password vs the save of a new one
-        FakeCam.S.update(pw="new-pw", login_delay=0.8); door.save("10.255.255.20", "frame", "old-pw")
+        FakeCam.S.update(pw="new-pw", login_delay=0.8); door.save("10.0.0.11", "frame", "old-pw")
         t = threading.Thread(target=door.poll); t.start(); time.sleep(0.2)  # Login with old-pw in flight
-        r = self.j(self.post("/api/door/secret", {"host": "10.255.255.20", "user": "frame", "password": "new-pw"}))[1]; t.join()
+        r = self.j(self.post("/api/door/secret", {"host": "10.0.0.11", "user": "frame", "password": "new-pw"}))[1]; t.join()
         self.assertEqual((r["ok"], r["err"], door.CAM.err, door.CAM.lanes["login"][0]), (True, None, None, 0))
         door.poll(); self.assertIsNone(door.CAM.err)
 
@@ -729,9 +729,9 @@ class Door(V11):
         self.assertEqual((self.cmds("Snap") - n, door.CAM.err), (2, None))
 
     def test_replaced_save_says_so(self):  # round 9 low: an overwritten save answered "login failed" for creds never tried
-        newer = lambda *a: door.save("10.255.255.21", "frame", "newer-pw")  # lands between this save's lock and its login
+        newer = lambda *a: door.save("10.0.0.12", "frame", "newer-pw")  # lands between this save's lock and its login
         with mock.patch.object(app, "audit", side_effect=newer):
-            r = self.j(self.post("/api/door/secret", {"host": "10.255.255.20", "user": "frame", "password": self.PW}))[1]
+            r = self.j(self.post("/api/door/secret", {"host": "10.0.0.11", "user": "frame", "password": self.PW}))[1]
         self.assertEqual((r["ok"], r["err"], self.cmds("Login")), (False, "replaced", 0))
 
     def test_huge_reply_capped(self):
@@ -802,7 +802,7 @@ class FrameKey(V11):  # APPLY-CHECKLIST 9-11: frame.key is made here and handed 
             for reply, err in (((200, b'{"ok":false,"set":false,"x":"RAW-HUB"}'), "refused"), ((401, b'{"error":"RAW-HUB"}'), "token"), ((429, b"RAW-HUB"), "busy"),
                                ((409, b'{"error":"frame.key exists (a different key); not replaced"}'), "exists"),
                                ((409, b'{"error":"frame.key not confirmed (mode 600 and content); not retried"}'), "unconfirmed"),
-                               ((409, b'{"error":"frame 192.168.0.20:5555 not connected/verified (state: offline); run action connect first"}'), "offline"),
+                               ((409, b'{"error":"frame 192.168.100.15:5555 not connected/verified (state: offline); run action connect first"}'), "offline"),
                                ((409, b'{"error":"RAW-HUB other"}'), "refused"), ((409, b"RAW-HUB"), "refused"), ((409, b'{"error":5}'), "refused"),
                                ((502, b"RAW-HUB " + KEY.encode()), "refused"), ((200, b"RAW-HUB not json"), "refused"), ((200, b"[1]"), "refused")):
                 FakeHub.reply = reply; st, body, _ = self.req("/api/frame/sendkey", {}, self.ck)

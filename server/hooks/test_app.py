@@ -253,7 +253,7 @@ class Server(Srv):
         for s in (KEY, "wrong-key-guess", "k=", "?"): self.assertNotIn(s, log)
 
     def test_beat(self):
-        st, body, _ = self.req(f"/frame/beat?k={KEY}&v=10.1&up=86400&ip=192.168.0.10&ota=ok&last=x%3Cscript%3E")
+        st, body, _ = self.req(f"/frame/beat?k={KEY}&v=10.1&up=86400&ip=192.168.100.10&ota=ok&last=x%3Cscript%3E")
         self.assertEqual((st, body), (200, b"ok\n"))
         b = json.loads(get(os.path.join(app.DATA, "beat.json")))
         self.assertEqual((b["v"], b["up"], b["ota"], b["src"]), ("10.1", "86400", "ok", "127.0.0.1"))
@@ -264,7 +264,7 @@ class Server(Srv):
 
     def test_beat_ota_fields(self):
         q = "v=10&sv=3&up=120&ota=installed&health=attention&kiosk=ok&wifi=up&last=7"
-        st, body, _ = self.req(f"/frame/beat?k={KEY}&{q}&ip=192.168.0.10&evil=1")
+        st, body, _ = self.req(f"/frame/beat?k={KEY}&{q}&ip=192.168.100.10&evil=1")
         self.assertEqual((st, body), (200, b"ok\n"))
         b = json.loads(get(os.path.join(app.DATA, "beat.json")))
         self.assertEqual({k: b[k] for k in app.BEAT_KEYS}, dict(x.split("=") for x in q.split("&")))
@@ -681,7 +681,7 @@ class Live(Srv):
 class Hub(unittest.TestCase):
     def test_off_without_token_and_stub(self):
         self.assertEqual(app.hub_status(), {"configured": False})
-        stub = json.dumps({"devices": [{"serial": "192.168.0.10:5555", "state": "device"}], "known": {"frame": {"serialno": "R9X", "last_ip": "192.168.0.10"}}}).encode()
+        stub = json.dumps({"devices": [{"serial": "192.168.100.10:5555", "state": "device"}], "known": {"frame": {"serialno": "R9X", "last_ip": "192.168.100.10"}}}).encode()
         put("hub.token", "hubtok")
         seen = []
         class R(io.BytesIO):

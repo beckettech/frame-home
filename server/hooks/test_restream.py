@@ -10,7 +10,10 @@ from pathlib import Path
 import unittest
 from unittest import mock
 
+os.environ.setdefault("FRAME_HOME_CAMERA_HOSTS", "192.168.100.20,192.168.100.21")
 import restream
+restream.CAMERA_HOSTS = tuple(h.strip() for h in os.environ["FRAME_HOME_CAMERA_HOSTS"].split(",") if h.strip())
+restream.CAMERA_HOST = restream.CAMERA_HOSTS[0] if restream.CAMERA_HOSTS else ""
 
 # Obvious fixtures: never a real login. Used to assert they do not appear in argv or logs.
 USER, PW = "tvtestusr", "tvtestpw8"
@@ -108,13 +111,13 @@ class UrlAndLogin(unittest.TestCase):
     def test_url_shape_and_refusals(self):
         u = restream.rtsp_url(USER, PW, host="127.0.0.1", port=8554, path="doorbell")
         self.assertEqual(u, "rtsp://%s:%s@127.0.0.1:8554/doorbell" % (USER, PW))
-        u2 = restream.rtsp_url(USER, PW, host="192.168.0.10", port=8554, path="doorbell")
-        self.assertTrue(u2.startswith("rtsp://") and u2.endswith("@192.168.0.10:8554/doorbell"))
-        self.assertIsNone(restream.rtsp_url(USER, PW, host="192.168.0.30", port=8554, path="doorbell"))
-        self.assertIsNone(restream.rtsp_url(USER, PW, host="192.168.0.190", port=8554, path="doorbell"))
+        u2 = restream.rtsp_url(USER, PW, host="192.168.100.10", port=8554, path="doorbell")
+        self.assertTrue(u2.startswith("rtsp://") and u2.endswith("@192.168.100.10:8554/doorbell"))
+        self.assertIsNone(restream.rtsp_url(USER, PW, host="192.168.100.20", port=8554, path="doorbell"))
+        self.assertIsNone(restream.rtsp_url(USER, PW, host="192.168.100.21", port=8554, path="doorbell"))
         self.assertIsNone(restream.rtsp_url(USER, PW, host="127.0.0.1", port=554, path="doorbell"))
         self.assertIsNone(restream.rtsp_url(USER, PW, host="8.8.8.8", port=8554, path="doorbell"))
-        self.assertIsNone(restream.rtsp_url(USER, PW, host="umbrel.local", port=8554, path="doorbell"))
+        self.assertIsNone(restream.rtsp_url(USER, PW, host="example.local", port=8554, path="doorbell"))
         self.assertIsNone(restream.rtsp_url(USER, PW, host="127.0.0.1", port=8554, path="../x"))
         self.assertIsNone(restream.rtsp_url("-bad", PW))
         self.assertIsNone(restream.rtsp_url(USER, "short"))
@@ -224,9 +227,9 @@ class UrlAndLogin(unittest.TestCase):
     def test_api_url_off_or_refused(self):
         self.assertEqual(restream.SNAP_API, "")
         self.assertIsNone(restream._api_url())
-        with mock.patch.object(restream, "SNAP_API", "http://192.168.0.30:1984"):
+        with mock.patch.object(restream, "SNAP_API", "http://192.168.100.20:1984"):
             self.assertIsNone(restream._api_url())
-        with mock.patch.object(restream, "SNAP_API", "http://192.168.0.190:1984"):
+        with mock.patch.object(restream, "SNAP_API", "http://192.168.100.21:1984"):
             self.assertIsNone(restream._api_url())
         with mock.patch.object(restream, "SNAP_API", "https://127.0.0.1:1984"):
             self.assertIsNone(restream._api_url())
@@ -339,7 +342,7 @@ class Pump(unittest.TestCase):
             self.assertNotIn(USER, out.getvalue())
 
     def test_fallback_refuses_doorbell_host(self):
-        with mock.patch.object(restream, "HOST", "192.168.0.190"):
+        with mock.patch.object(restream, "HOST", "192.168.100.21"):
             out = io.StringIO()
             with mock.patch.object(sys, "stdout", out):
                 self.assertIsNone(restream.attach())
@@ -370,7 +373,7 @@ class Pump(unittest.TestCase):
         a.close()
 
     def test_snapshot_refuses_camera_host(self):
-        with mock.patch.object(restream, "HOST", "192.168.0.30"):
+        with mock.patch.object(restream, "HOST", "192.168.100.20"):
             out = io.StringIO()
             with mock.patch.object(sys, "stdout", out):
                 self.assertIsNone(restream.snapshot())
@@ -379,7 +382,7 @@ class Pump(unittest.TestCase):
             self.assertNotIn(PW, logs)
             self.assertNotIn(USER, logs)
         self.assertEqual(self.popens, [])
-        with mock.patch.object(restream, "HOST", "192.168.0.190"):
+        with mock.patch.object(restream, "HOST", "192.168.100.21"):
             self.assertIsNone(restream.snapshot())
         self.assertEqual(self.popens, [])
 
@@ -718,7 +721,7 @@ class ApiSnap(unittest.TestCase):
         self.assertNotIn(PW, logs)
 
     def test_api_camera_host_never_contacted(self):
-        with mock.patch.object(restream, "SNAP_API", "http://192.168.0.30:1984"), \
+        with mock.patch.object(restream, "SNAP_API", "http://192.168.100.20:1984"), \
              mock.patch.object(restream, "LOGIN", "/no/such/login"):
             self.assertIsNone(restream.snapshot())
         self.assertEqual(FakeSnapAPI.S["paths"], [])

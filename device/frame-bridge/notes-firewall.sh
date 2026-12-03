@@ -1,6 +1,6 @@
 #!/system/bin/sh
 # DOCUMENTED DEVICE SCRIPT -- NOT APPLIED by install.sh, start.sh or anything else. You run it on purpose, as root, over adb:
-#   adb shell su -c 'LAN=192.168.1.0/24 sh /data/local/frame-bridge/notes-firewall.sh apply'
+#   adb shell su -c 'LAN=192.168.0.0/24 sh /data/local/frame-bridge/notes-firewall.sh apply'
 #   ... status | remove
 # Goal: while the love-notes listener (TCP 8766) is open, accept inbound LAN traffic ONLY to that port.
 # Everything else new from the network is dropped. Loopback (the dashboard talking to 127.0.0.1:8765) and replies to the frame's own
@@ -10,7 +10,7 @@
 P=${NOTES_PORT:-8766}; C=FRAME_IN
 case "$1" in
   apply)
-    [ -n "$LAN" ] || { echo "set LAN=<subnet>, e.g. LAN=192.168.1.0/24"; exit 1; }
+    [ -n "$LAN" ] || { echo "set LAN=<subnet>, e.g. LAN=192.168.0.0/24"; exit 1; }
     iptables -N $C 2>/dev/null || iptables -F $C
     iptables -A $C -i lo -j ACCEPT
     iptables -A $C -m state --state ESTABLISHED,RELATED -j ACCEPT

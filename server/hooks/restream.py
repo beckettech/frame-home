@@ -7,8 +7,7 @@ then pass). It is never put on the ffmpeg command line, into a log, or sent to
 the frame. /doorbell/live can start on the Home Assistant fluent stream and
 switch the same MJPEG to restream JPEGs once a frame arrives, so the frame is
 not left blank. join() starts the encoder without waiting; attach() still waits
-FIRST_WAIT for tests and restream-only callers. Never points ffmpeg at the
-doorbell (192.168.0.30, was 192.168.0.190) itself.
+FIRST_WAIT for tests and restream-only callers. Never points ffmpeg at a camera listed in FRAME_HOME_CAMERA_HOSTS.
 
 Default is about 1280x960 at q 2, 8 fps. ?hd=1 is about 1920x1440 at q 3, 5 fps
 (the frame asks for this when the user zooms). The scale filter never upscales:
@@ -49,8 +48,8 @@ INNER = (
     ("probesize", "1048576"),
     ("rtsp_transport", "tcp"),
 )
-CAMERA_HOSTS = ("192.168.0.30", "192.168.0.190")  # the doorbell's current and old IPs
-CAMERA_HOST, CAMERA_PORT = CAMERA_HOSTS[0], 554  # the doorbell's own RTSP: never open a second connection
+CAMERA_HOSTS = tuple(h.strip() for h in os.environ.get("FRAME_HOME_CAMERA_HOSTS", "").split(",") if h.strip())
+CAMERA_HOST, CAMERA_PORT = (CAMERA_HOSTS[0] if CAMERA_HOSTS else ""), 554
 SAFE = re.compile(r"^[A-Za-z0-9._~\-]{1,64}$")
 PATH_RE = re.compile(r"^[A-Za-z0-9_\-]{1,40}$")
 CONTENT_TYPE = "multipart/x-mixed-replace;boundary=frame"

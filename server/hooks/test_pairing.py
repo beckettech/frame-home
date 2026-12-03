@@ -53,9 +53,9 @@ class Gone(Pair):
 
 class Network(Pair):
     def test_lan_only(self):
-        ok = ("192.168.0.10", "172.16.0.9", "172.31.255.1", "192.168.1.5", "100.64.0.1", "100.127.255.254", "fd7a:115c:a1e0::1", "fd7a:115c:a1e0:ab12::9", "::ffff:192.168.0.10",
+        ok = ("192.168.100.10", "172.16.100.3", "172.16.100.4", "192.168.100.22", "100.64.0.1", "100.127.255.254", "fd7a:115c:a1e0::1", "fd7a:115c:a1e0:ab12::9", "::ffff:192.168.100.10",
               "fc00::1", "fdab:cd::5", "fe80::1", "fe80::1c2b:3aff:fe4d:5e6f%en0", "febf::1")
-        bad = ("8.8.8.8", "172.32.0.1", "100.128.0.1", "100.63.255.255", "169.254.1.1", "fec0::1", "2601:6c1:c82:75c0::68e1", "2001:db8::1", "ff02::1", "::ffff:8.8.8.8", "", "nope")
+        bad = ("8.8.8.8", "172.32.0.1", "100.128.0.1", "100.63.255.255", "169.254.100.1", "fec0::1", "2601:6c1:c82:75c0::68e1", "2001:db8::1", "ff02::1", "::ffff:8.8.8.8", "", "nope")
         for ip in ok: self.assertTrue(app.lan_ip(ip), ip)
         for ip in bad: self.assertFalse(app.lan_ip(ip), ip)
         for flag, want in (("1", True), ("0", False), ("", False)):
@@ -65,7 +65,7 @@ class Network(Pair):
 
     def test_proxied_requests_refused(self):
         c = self.device("alex")
-        for hdr in ({"Tailscale-Funnel-Request": "?1"}, {"X-Forwarded-For": "192.168.0.50"}, {"Forwarded": "for=192.168.0.50"}, {"X-Real-IP": "192.168.0.50"}):
+        for hdr in ({"Tailscale-Funnel-Request": "?1"}, {"X-Forwarded-For": "192.168.100.16"}, {"Forwarded": "for=192.168.100.16"}, {"X-Real-IP": "192.168.100.16"}):
             self.assertEqual(self.req("/", headers=dict(c, **hdr))[0], 403, hdr)
             self.assertEqual(self.req("/api/status", headers=dict(c, **hdr))[0], 403, hdr)
             self.assertEqual(self.req("/photos/list?k=" + KEY, headers=hdr)[0], 403, hdr)
@@ -186,8 +186,8 @@ class Open(Pair):  # 0.3.3: FRAME_HOME_OPEN=1 -> Sam by default, Alex by data/al
     def test_ip_file(self):
         write(self.bd, "127.0.0.1\n")  # loopback is everyone behind umbrelOS ingress: never Alex
         self.assertEqual(self.who()[1]["user"], "sam")
-        write(self.bd, "192.168.0.7\n2001:db8::7\n")
-        self.assertTrue(app.alex_ip("192.168.0.7")); self.assertTrue(app.alex_ip("::ffff:192.168.0.7")); self.assertTrue(app.alex_ip("2001:db8::7%eth0")); self.assertFalse(app.alex_ip("192.168.0.8"))
+        write(self.bd, "192.168.100.17\n2001:db8::7\n")
+        self.assertTrue(app.alex_ip("192.168.100.17")); self.assertTrue(app.alex_ip("::ffff:192.168.100.17")); self.assertTrue(app.alex_ip("2001:db8::7%eth0")); self.assertFalse(app.alex_ip("192.168.100.18"))
         with self.ipmatch(): self.assertEqual(self.who()[1]["user"], "alex")
 
     def test_picker_cookie_wins_both_ways_and_auto_clears(self):

@@ -88,7 +88,7 @@ class Grocery(V11):
         self.assertEqual(c("a\x00b\x85c\u202ed\ufeff\te\u200bf"), "a b c d e f")
         fam = "\U0001f468\u200d\U0001f469\u200d\U0001f467 snacks \u2764\ufe0f"; self.assertEqual(c(fam), fam)  # N4
         for ok in ("2:30 pickup", "Ben & Jerry's", "Note: buy 2.5 lb", "Eggs (dozen)", "Caf\u00e9 au lait", "e.g. oats", "3:1 ratio",
-                   "Size:L", "Time:2:30", "Dr.Pepper", "Mt.Dew", "St.Louis ribs", "co.op milk", "example.com", "192.168.1.1/x", 'say "hi"', "Eggs ()", "Hotel:x"):
+                   "Size:L", "Time:2:30", "Dr.Pepper", "Mt.Dew", "St.Louis ribs", "co.op milk", "example.com", "192.168.100.19/x", 'say "hi"', "Eggs ()", "Hotel:x"):
             self.assertEqual(c(ok), ok)
 
     def test_all_stripped(self):  # N6: a push of only links is refused and keeps the list; a truly empty push clears it

@@ -31,8 +31,8 @@ assert.equal(M.compass(1, -0.4), 'ESE'); assert.equal(M.esc('<b a="1">'), '&lt;b
 
 // Wi-Fi: whitelisted wpa_cli key=value text; anything else (psk, passphrase) is ignored and never returned
 const W = await import('../src/lib/wifi.js');
-const w = W.parseWifi('bssid=aa:bb:cc:dd:ee:ff\nssid=Home\nwpa_state=COMPLETED\nip_address=192.168.0.15\npsk=hunter2secret\npassphrase=x\nRSSI=-61\n');
-assert.deepEqual(w, { connected: true, state: 'COMPLETED', ssid: 'Home', ip: '192.168.0.15', rssi: -61, bars: 3 });
+const w = W.parseWifi('bssid=aa:bb:cc:dd:ee:ff\nssid=Home\nwpa_state=COMPLETED\nip_address=192.168.100.13\npsk=hunter2secret\npassphrase=x\nRSSI=-61\n');
+assert.deepEqual(w, { connected: true, state: 'COMPLETED', ssid: 'Home', ip: '192.168.100.13', rssi: -61, bars: 3 });
 assert.ok(!JSON.stringify(w).includes('hunter2'), 'no PSK in the parsed status');
 assert.equal(W.parseWifi('wpa_state=SCANNING\nssid=Home').connected, false); assert.equal(W.parseWifi('wpa_state=SCANNING\nssid=Home').ssid, '');
 assert.equal(W.parseWifi('').state, 'UNKNOWN'); assert.equal(W.parseWifi('ip_address=1.2.3.4;rm\nwpa_state=COMPLETED').ip, '');

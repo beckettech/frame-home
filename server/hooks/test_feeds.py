@@ -337,12 +337,12 @@ class QA(Base):  # Tester round 2 regressions
         self.assertLess(time.time() - t0, 2.5)
 
     def test_redirects_only_to_public_http(self):
-        for to in ("file:///etc/passwd", "ftp://127.0.0.1:1/x", "http://127.0.0.1:1/internal", "http://192.168.0.189/", "http://169.254.169.254/"):
+        for to in ("file:///etc/passwd", "ftp://127.0.0.1:1/x", "http://127.0.0.1:1/internal", "http://192.168.100.14/", "http://169.254.100.2/"):
             with self.assertRaises(feeds.Upstream, msg=to): feeds.fetch(self.base + "/r/" + to, timeout=3)
         with self.assertRaises(ValueError): feeds.public("http://localhost/")
         with self.assertRaises(feeds.Upstream): feeds.fetch("ftp://127.0.0.1:1/x")
         self.assertIsNone(feeds.public("http://93.184.215.14/"))  # a public literal passes (no DNS)
-        for a in ("[64:ff9b::a00:1]", "224.0.0.1", "[ff0e::1]", "[::a00:1]"):  # NAT64 and ::/96 (wrap 192.168.0.11), multicast
+        for a in ("[64:ff9b::a00:1]", "224.0.0.1", "[ff0e::1]", "[::a00:1]"):  # NAT64 and ::/96 (wrap 192.168.100.11), multicast
             with self.assertRaises(ValueError, msg=a): feeds.public(f"http://{a}/")
 
     def test_bad_year_event_is_skipped(self):
